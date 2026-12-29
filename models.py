@@ -1,8 +1,8 @@
 """Fetch public model files explicitly, never during a user query."""
 
+import os
 from pathlib import Path
 from urllib.request import urlretrieve
-import os
 
 ROOT = Path(os.getenv("MODEL_DIR", ".data/models"))
 MODELS = {

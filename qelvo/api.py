@@ -1,0 +1,287 @@
+import hashlib
+import os
+import time
+import uuid
+from collections import defaultdict, deque
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+)
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session as DB
+
+from . import auth, providers
+from .auth import Name, project, session
+from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
+from .parse import EXTENSIONS
+from .service import Config, corpus, entries, execute, load_index, resource, save
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    migrate()
+    yield
+
+
+app = FastAPI(title="Qelvo API", lifespan=lifespan)
+app.include_router(auth.router)
+routes = APIRouter(prefix="/api/projects/{pid}")
+limit = int(os.getenv("UPLOAD_MB", "5")) * 1024**2
+rates: dict[tuple, deque] = defaultdict(deque)
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next: Callable) -> Response:
+    origin = request.headers.get("origin")
+    if (
+        request.method != "GET"
+        and origin
+        and origin
+        not in {
+            os.getenv("PUBLIC_ORIGIN", "http://localhost:8000"),
+            str(request.base_url).rstrip("/"),
+        }
+    ):
+        return JSONResponse({"detail": "Unexpected origin"}, 403)
+    if request.method in ("POST", "PUT", "PATCH"):
+        if (
+            "content-length" not in request.headers
+            or int(request.headers["content-length"]) > limit + 8192
+        ):
+            return JSONResponse({"detail": "Request exceeds size limit"}, 413)
+        path = request.url.path
+        group = path if path in ("/api/session", "/api/demo") else "write"
+        rate = rates[(request.client.host if request.client else "", group)]
+        now = time.monotonic()
+        while rate and rate[0] < now - 60:
+            rate.popleft()
+        if len(rate) >= (15 if group != "write" else 100):
+            return JSONResponse(
+                {"detail": "Rate limit reached. Retry in a minute."}, 429
+            )
+        rate.append(now)
+    response = await call_next(request)
+    response.headers.update(
+        {
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "no-referrer",
+            "X-Request-ID": uuid.uuid4().hex,
+            "Cache-Control": "no-store",
+        }
+    )
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, error: RequestValidationError) -> JSONResponse:
+    e = error.errors()[0]
+    return JSONResponse({"detail": f"{e['loc'][-1]}: {e['msg']}"}, 422)
+
+
+@app.get("/api/settings")
+def settings() -> dict:
+    return dict(
+        url=AUTH,
+        key=PUBLIC,
+        google=os.getenv("GOOGLE_OAUTH") == "true",
+        config=Config().model_dump(),
+        upload=limit,
+    )
+
+
+def summary(e: Entry, detail: bool = False) -> dict:
+    data = e.data.copy()
+    if e.kind == "provider":
+        data.pop("secret", None)
+    if e.kind == "document" and not detail:
+        data.pop("sections", None)
+    if e.kind == "run" and not detail:
+        data.pop("dataset", None)
+        data["trials"] = [
+            {k: v for k, v in t.items() if k != "rows"} for t in data["trials"]
+        ]
+    return dict(
+        id=e.id,
+        name=e.name,
+        kind=e.kind,
+        created=e.created,
+        state=e.state,
+        error=e.error,
+        data=data,
+    )
+
+
+@routes.get("")
+def listing(p: Project = Depends(project), db: DB = Depends(session)) -> list[dict]:
+    return [
+        summary(e)
+        for e in db.scalars(
+            select(Entry)
+            .where(Entry.project == p.id, Entry.kind.not_in(["index", "audit"]))
+            .order_by(Entry.created.desc())
+        )
+    ]
+
+
+@routes.get("/items/{eid}")
+def detail(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> dict:
+    return summary(resource(db, p.id, eid), True)
+
+
+@routes.post("/upload")
+def upload(
+    file: UploadFile, p: Project = Depends(project), db: DB = Depends(session)
+) -> str:
+    raw = file.file.read(limit + 1)
+    name = Path(file.filename or "").name
+    if (
+        not raw
+        or len(raw) > limit
+        or len(name) > 120
+        or Path(name).suffix.lower()[1:] not in EXTENSIONS
+    ):
+        raise HTTPException(
+            422, "Upload a supported, nonempty document within the size limit"
+        )
+    existing = entries(db, p.id, "document")
+    key = hashlib.sha256(raw).hexdigest()
+    if any(e.fingerprint == key for e in existing):
+        raise HTTPException(409, "This file is already in your project")
+    if len(existing) >= 20:
+        raise HTTPException(409, "Project limit reached (20 document versions)")
+    version = 1 + max([e.data["version"] for e in existing if e.name == name] or [0])
+    item = save(
+        db,
+        p.id,
+        "document",
+        name,
+        dict(version=version, bytes=len(raw)),
+        raw,
+        True,
+        key,
+    )
+    db.commit()
+    return item.id
+
+
+class Pipeline(Name):
+    config: Config
+    documents: list[str] | None = Field(None, max_length=20)
+
+
+@routes.post("/pipelines")
+def pipeline(
+    body: Pipeline, p: Project = Depends(project), db: DB = Depends(session)
+) -> str:
+    ids = body.documents or corpus(db, p.id)
+    for eid in ids:
+        if resource(db, p.id, eid, "document").state != "ready":
+            raise HTTPException(409, "Document not ready")
+    version = 1 + max(
+        [
+            e.data["version"]
+            for e in entries(db, p.id, "pipeline")
+            if e.name == body.name
+        ]
+        or [0]
+    )
+    item = save(
+        db,
+        p.id,
+        "pipeline",
+        body.name,
+        dict(version=version, config=body.config.model_dump(), documents=ids),
+        queue=True,
+    )
+    db.commit()
+    return item.id
+
+
+class Query(BaseModel):
+    query: str = Field(min_length=1, max_length=800, pattern=r"\S")
+    include_sources: bool = True
+
+
+@routes.post("/query/{eid}")
+def ask(
+    eid: str, body: Query, p: Project = Depends(project), db: DB = Depends(session)
+) -> dict:
+    return execute(db, resource(db, p.id, eid, "pipeline"), body.query)
+
+
+@routes.get("/inspect/{eid}")
+def inspect(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> dict:
+    from sklearn.decomposition import PCA
+
+    pipeline = resource(db, p.id, eid, "pipeline")
+    if pipeline.state != "ready":
+        raise HTTPException(409, "Wait for indexing")
+    item = resource(db, p.id, pipeline.data["index"], "index")
+    index = load_index(item)
+    points = (
+        PCA(2, random_state=0).fit_transform(index.vectors).tolist()
+        if len(index.chunks) > 1
+        else [[0, 0]]
+    )
+    return dict(points=points, **item.data)
+
+
+@routes.post("/retry/{eid}")
+def retry(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> bool:
+    item = resource(db, p.id, eid)
+    if item.state not in ("failed", "cancelled"):
+        raise HTTPException(409, "Only failed or cancelled jobs may be retried")
+    item.state = "queued"
+    item.error = None
+    db.add(Job(entry=eid))
+    db.commit()
+    return True
+
+
+@routes.post("/cancel/{eid}")
+def cancel(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> bool:
+    item = resource(db, p.id, eid, "run")
+    if item.state not in ("queued", "running"):
+        raise HTTPException(409, "Job is no longer active")
+    db.execute(delete(Job).where(Job.entry == eid))
+    item.state = "cancelled"
+    db.commit()
+    return True
+
+
+@routes.delete("/items/{eid}")
+def remove(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> bool:
+    item = resource(db, p.id, eid)
+    if item.kind in ("index", "audit"):
+        raise HTTPException(403, "Managed resource")
+    if item.kind == "document":
+        for other in db.scalars(select(Entry).where(Entry.project == p.id)):
+            if eid in other.data.get("documents", []) or other.kind in (
+                "dataset",
+                "feedback",
+            ):
+                db.delete(other)
+    db.delete(item)
+    db.commit()
+    return True
+
+
+app.include_router(providers.router)
+app.include_router(routes)
+web = Path("apps/web/dist")
+if web.exists():
+    app.mount("/", StaticFiles(directory=web, html=True))
