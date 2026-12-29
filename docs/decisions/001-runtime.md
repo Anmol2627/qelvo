@@ -1,0 +1,2 @@
+# One origin, two processes
+Use Vite and strict React with static public metadata so one FastAPI container can serve the UI and API without a second hosting account. Use SQLAlchemy synchronous sessions in FastAPI's thread pool and a separately supervised SQL worker. Small bounded corpora permit exact cosine search with NumPy. Keep vectors alongside their inputs for portable exports. Reconsider pgvector when scans exceed the latency budget. SQLite is for local use. Hosted mode requires PostgreSQL and Supabase Auth.

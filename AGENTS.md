@@ -1,0 +1,2 @@
+# Working on Qelvo
+Use Python 3.12 with uv and Node 22. Run uv run pytest, uv run ruff check ., uv run mypy qelvo, npm run lint, npm run build and npm test before release. Run only against an isolated test database. Do not commit private documents, model weights, credentials or database files. Keep tenant checks on every project route. Record observed results and separate local checks from hosted checks in docs/progress.md.
