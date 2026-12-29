@@ -264,16 +264,21 @@ def cancel(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -
 
 
 @routes.delete("/items/{eid}")
-def remove(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> bool:
+def remove(
+    eid: str,
+    p: Project = Depends(project),
+    db: DB = Depends(session),
+    user: auth.User = Depends(auth.identity),
+) -> bool:
     item = resource(db, p.id, eid)
     if item.kind in ("index", "audit"):
         raise HTTPException(403, "Managed resource")
+    if item.kind in ("provider", "pipeline", "document"):
+        auth.access(db, user, p.space, owner=True)
+        save(db, p.id, "audit", "Removed " + item.kind, dict(user=user.id, id=eid))
     if item.kind == "document":
         for other in db.scalars(select(Entry).where(Entry.project == p.id)):
-            if eid in other.data.get("documents", []) or other.kind in (
-                "dataset",
-                "feedback",
-            ):
+            if eid in other.data.get("documents", []):
                 db.delete(other)
     db.delete(item)
     db.commit()

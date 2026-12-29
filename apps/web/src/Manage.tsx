@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { api, supa } from "./client";
 import { Select } from "./main";
 import { title, useProject } from "./project";
@@ -156,7 +156,7 @@ export function Settings() {
   return (
     <>
       <div className="panel">
-        <h3>AI connections</h3>
+        <h3>Bring your own key</h3>
         <p>
           Owners can connect a project credential. Editors can use the selected
           model. Keys are encrypted on the server. Reconnecting replaces the
@@ -167,7 +167,11 @@ export function Settings() {
             label="Provider"
             value={name}
             options={["Gemini", "Groq", "OpenRouter"]}
-            set={N}
+            set={(provider) => {
+              N(provider);
+              K("");
+              C(false);
+            }}
           />
           <label>
             API key
@@ -195,7 +199,7 @@ export function Settings() {
               await api(base + "/connect", { name, key, consent });
               K("");
               C(false);
-            }, "Connection verified")
+            }, "Model list verified. Run a Playground query to test generation.")
           }
         >
           Test & connect

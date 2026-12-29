@@ -39,6 +39,14 @@ class Connection(BaseModel):
 
 def call(name: str, key: str, body: dict | None = None) -> dict:
     try:
+        if name == "OpenRouter" and body is None:
+            check = httpx.get(
+                BASE[name] + "/key",
+                headers={"Authorization": "Bearer " + key},
+                timeout=10,
+            )
+            if not check.is_success:
+                raise HTTPException(502, "OpenRouter could not verify this key")
         r = httpx.request(
             "POST" if body else "GET",
             BASE[name] + ("/chat/completions" if body else "/models"),
@@ -68,7 +76,32 @@ def connect(
     access(db, user, p.space, owner=True)
     box = vault()
     key = body.key.get_secret_value()
-    names = [row["id"] for row in call(body.name, key).get("data", []) if "id" in row]
+    names = [
+        row["id"].removeprefix("models/")
+        for row in call(body.name, key).get("data", [])
+        if "id" in row
+    ]
+    names = sorted(
+        (
+            n
+            for n in names
+            if not any(
+                tag in n.lower()
+                for tag in (
+                    "whisper",
+                    "orpheus",
+                    "guard",
+                    "tts",
+                    "embedding",
+                    "imagen",
+                    "veo-",
+                    "image",
+                    "audio",
+                )
+            )
+        ),
+        key=lambda n: n not in ("gemini-2.5-flash-lite", "openai/gpt-oss-20b"),
+    )
     if not names:
         raise HTTPException(502, "Provider returned no models")
     for item in entries(db, p.id, "provider"):

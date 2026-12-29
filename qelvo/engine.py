@@ -32,6 +32,7 @@ class Config(BaseModel):
     budget: int = Field(1200, ge=16, le=6000)
     source: str = Field("", max_length=120)
     rerank: bool = False
+    cross_depth: int = Field(0, ge=0, le=20)
     mode: Literal["standard", "advanced", "adaptive", "corrective", "agentic"] = (
         "standard"
     )
@@ -314,6 +315,19 @@ class Index:
                 ),
                 reverse=True,
             )
+        cross: dict[int, float] = {}
+        if cfg.cross_depth and order:
+            from .rerank import cross_scores
+
+            head = order[: cfg.cross_depth]
+            cross = dict(
+                zip(
+                    head,
+                    cross_scores(q, [self.chunks[i]["text"] for i in head]),
+                    strict=True,
+                )
+            )
+            order[: cfg.cross_depth] = sorted(head, key=cross.__getitem__, reverse=True)
         reranked = time.perf_counter()
         sources: list[dict] = []
         used = 0
@@ -329,6 +343,7 @@ class Index:
                 {
                     "index": i,
                     "initial": before.index(i) + 1,
+                    "cross_score": cross.get(i),
                     "rank": pos + 1,
                     "score": float(scores[i]),
                     "selected": keep,

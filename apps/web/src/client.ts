@@ -16,6 +16,7 @@ export type Config = {
   mode: string;
   transform: string;
   rerank: boolean;
+  cross_depth: number;
   provider: string;
   llm: string;
   source: string;

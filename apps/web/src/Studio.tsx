@@ -298,6 +298,7 @@ export function Studio() {
                 />{" "}
                 Rerank by term coverage
               </label>
+              {num("Cross-encoder depth · 0 disables", "cross_depth", 0, 20)}
             </>
           )}
           {stage === 3 && (

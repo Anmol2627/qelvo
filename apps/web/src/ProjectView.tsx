@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import {
   Database,
   Workflow,
@@ -73,7 +73,7 @@ export function ProjectView({
     if (
       confirm(
         item.kind === "document"
-          ? "Delete this version, dependent indexes, pipelines, runs and project evaluation datasets?"
+          ? "Delete this version, dependent indexes, pipelines, runs and linked evaluation datasets?"
           : "Permanently remove " +
               item.name +
               " and its dependent deployments?",
@@ -135,7 +135,8 @@ export function ProjectView({
           <h2>{screen}</h2>
           <span className="spacer" />
           <small>
-            {name} · {docs.length} files · {pipes.length} indexed
+            {name} · {docs.length} {docs.length === 1 ? "file" : "files"} ·{" "}
+            {pipes.length} indexed
           </small>
         </div>
         {(pending > 0 || busy) && (

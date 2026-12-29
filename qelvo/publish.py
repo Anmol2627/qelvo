@@ -190,6 +190,7 @@ def export(
             "uv.lock",
             "qelvo/__init__.py",
             "qelvo/engine.py",
+            "qelvo/rerank.py",
             "qelvo/parse.py",
             "qelvo/providers.py",
             "qelvo/auth.py",
