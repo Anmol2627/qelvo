@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session as DB
 
-from . import auth, providers
+from . import auth, demo, lab, providers, publish
 from .auth import Name, project, session
 from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
 from .parse import EXTENSIONS
@@ -281,6 +281,9 @@ def remove(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -
 
 
 app.include_router(providers.router)
+app.include_router(lab.router)
+app.include_router(demo.router)
+app.include_router(publish.router)
 app.include_router(routes)
 web = Path("apps/web/dist")
 if web.exists():
