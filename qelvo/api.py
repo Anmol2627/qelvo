@@ -225,18 +225,18 @@ def ask(
 
 @routes.get("/inspect/{eid}")
 def inspect(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> dict:
-    from sklearn.decomposition import PCA
+    import numpy as np
 
     pipeline = resource(db, p.id, eid, "pipeline")
     if pipeline.state != "ready":
         raise HTTPException(409, "Wait for indexing")
     item = resource(db, p.id, pipeline.data["index"], "index")
     index = load_index(item)
-    points = (
-        PCA(2, random_state=0).fit_transform(index.vectors).tolist()
-        if len(index.chunks) > 1
-        else [[0, 0]]
-    )
+    if len(index.chunks) > 1:
+        centered = index.vectors - index.vectors.mean(axis=0)
+        _, _, basis = np.linalg.svd(centered, full_matrices=False)
+        projected = centered @ basis[:2].T
+    points = projected.tolist() if len(index.chunks) > 1 else [[0, 0]]
     return dict(points=points, **item.data)
 
 

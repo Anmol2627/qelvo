@@ -1,0 +1,207 @@
+.work {
+  padding-bottom: 80px;
+}
+.work h2 {
+  margin: 28px 0;
+  font-size: 34px;
+}
+.work .panel,
+.record {
+  margin-bottom: 18px;
+}
+.work .tabs {
+  gap: 26px;
+}
+.work .tabs button {
+  padding: 18px 0;
+}
+.work .panel h3 {
+  margin-top: 0;
+}
+.panel.upload {
+  text-align: center;
+  border: 1px dashed #bfbfb7;
+  padding: 36px;
+}
+.upload input {
+  width: min(380px, 100%);
+}
+.upload svg {
+  color: #e95318;
+}
+.record {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 10px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.fields,
+.stats,
+.flow,
+.pair {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
+  margin: 20px 0;
+}
+.pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(435px, 100%), 1fr));
+}
+.pair .panel {
+  margin: 0;
+  min-width: 0;
+}
+.flow {
+  gap: 22px;
+  margin: 0 0 28px;
+}
+.flow button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  background: #fafaf8;
+  padding: 16px;
+  position: relative;
+  text-transform: capitalize;
+}
+.flow button:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  right: -20px;
+  color: #9f9f99;
+}
+.flow .chosen {
+  border-color: #f85111;
+  background: #fff6ef;
+  color: #b73a0d;
+}
+.flow small,
+.stats small,
+.work summary {
+  font: 13px var(--mono);
+}
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+.stats strong {
+  display: block;
+  font-size: 22px;
+  margin: 4px 0;
+}
+.plot {
+  width: 100%;
+  background: radial-gradient(#deded9 0.8px, transparent 1px) 0 0/12px 12px
+    #fafaf7;
+  max-height: 230px;
+  margin: 16px 0;
+}
+.plot circle {
+  cursor: pointer;
+}
+.work button,
+.work input,
+.work select,
+.work summary {
+  max-width: 100%;
+}
+.controls input {
+  width: auto;
+  flex: 1;
+}
+.work .check {
+  display: flex;
+  align-items: center;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: #e65315;
+}
+.filebtn {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filebtn input {
+  width: 1px;
+  opacity: 0;
+}
+.table {
+  overflow: auto;
+}
+.work table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+.work td,
+.work th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+}
+.work th button {
+  padding: 4px;
+  background: transparent;
+  border: 0;
+}
+.work progress {
+  width: 100%;
+  accent-color: #ef591e;
+}
+.work [role="status"] {
+  color: #366a4c;
+  background: #ebf6ee;
+  padding: 12px;
+  border-radius: 9px;
+}
+.work .panel > button,
+.pair .controls {
+  margin: 10px 0;
+}
+.work .panel > summary {
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 560;
+}
+.work .panel[open] > summary {
+  margin-bottom: 22px;
+}
+.work summary:after {
+  content: "+";
+}
+.work details[open] > summary:after {
+  content: "−";
+}
+.work p,
+.work summary {
+  overflow-wrap: anywhere;
+}
+.work select {
+  margin: 5px 0;
+}
+.work .fields select {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .flow button:after {
+    display: none;
+  }
+  .flow {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .flow button {
+    padding: 10px;
+  }
+  .flow small {
+    font-size: 11px;
+  }
+}

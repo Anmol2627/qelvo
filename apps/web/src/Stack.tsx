@@ -1,0 +1,177 @@
+function slab(
+  y: number,
+  fill: string,
+  side: string,
+  edge: string,
+  texture: string,
+) {
+  return (
+    <g transform={"translate(0 " + y + ")"}>
+      <path
+        d="M120 10V26Q120 32 130 37L282 115Q300 124 318 115L470 37Q480 32 480 26V10"
+        fill={side}
+        stroke={edge}
+      />
+      <path
+        id="top"
+        d="M130 -1L282 -79Q300 -88 318 -79L470 -1Q490 10 470 21L318 99Q300 108 282 99L130 21Q110 10 130 -1Z"
+        stroke={edge}
+        fill={fill}
+      />
+      <path
+        d="M130 -1L282 -79Q300 -88 318 -79L470 -1Q490 10 470 21L318 99Q300 108 282 99L130 21Q110 10 130 -1Z"
+        fill={texture}
+      />
+    </g>
+  );
+}
+export function Stack() {
+  return (
+    <svg
+      className="stack"
+      viewBox="0 0 610 465"
+      role="img"
+      aria-label="An exploded isometric illustration of document, embedding and retrieval layers"
+    >
+      <defs>
+        {[
+          ["silver", "#c1c1bf", "#fbfaf7", "#a6a7a6", "#eeefee"],
+          ["orange", "#fa4106", "#ff9a58", "#ff4504", "#c62d00"],
+          ["dark", "#252624", "#555653", "#161713", "#383836"],
+          ["hot", "#ffb887", "#ff691d", "#ff4c00", "#ff7836"],
+        ].map(([id, ...cols]) => (
+          <linearGradient
+            key={id}
+            id={id}
+            x2={id === "hot" ? "0" : "1"}
+            y2={id === "hot" ? "1" : "0"}
+          >
+            {cols.map((c, i) => (
+              <stop key={i} offset={[0, 0.46, 0.56, 1][i]} stopColor={c} />
+            ))}
+          </linearGradient>
+        ))}
+        <pattern
+          id="micro"
+          width="7"
+          height="7"
+          patternUnits="userSpaceOnUse"
+          patternTransform="scale(1 .52) rotate(45)"
+        >
+          <circle cx="2" cy="2" r="1.2" fill="#aaa" />
+        </pattern>
+        <pattern
+          id="grid"
+          width="28"
+          height="28"
+          patternUnits="userSpaceOnUse"
+          patternTransform="scale(1 .52) rotate(45)"
+        >
+          <path d="M0 28V0H28" stroke="#c8c7c2" fill="none" />
+        </pattern>
+        <filter id="shadow" x="-50%" width="200%" y="-100%" height="300%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+      </defs>
+      <g stroke="#bbb9b2" strokeWidth=".8" strokeDasharray="4 5" fill="none">
+        <path d="M300 444V15M121 350V86M479 350V86M41 281L300 417L558 281M45 183L300 50L554 183" />
+      </g>
+      <ellipse
+        cx="300"
+        cy="358"
+        rx="156"
+        ry="58"
+        fill="#473621"
+        opacity=".2"
+        filter="url(#shadow)"
+      />
+      {slab(294, "#f7f7f4", "url(#silver)", "#bcbdb9", "url(#grid)")}
+      <ellipse
+        cx="300"
+        cy="293"
+        rx="125"
+        ry="45"
+        opacity=".28"
+        filter="url(#shadow)"
+      />
+      {slab(207, "#343532", "url(#dark)", "#10110f", "url(#micro)")}
+      <g fill="none" stroke="#ff5718" strokeWidth="1.3" strokeDasharray="3 4">
+        {[150, 224, 300, 376, 450].map((x) => (
+          <path
+            key={x}
+            d={"M" + x + " " + (190 - Math.abs(x - 300) * 0.51) + "v100"}
+          />
+        ))}
+      </g>
+      <g className="tiles">
+        {Array.from({ length: 7 }, (_, j) =>
+          Array.from({ length: 7 }, (_, i) => {
+            const lift =
+              i === 2 && j === 1
+                ? 26
+                : i === 4 && j === 4
+                  ? 23
+                  : i === 0 && j === 4
+                    ? 18
+                    : i === 5 && j === 2
+                      ? 10
+                      : 0;
+            return (
+              <g
+                key={i + "-" + j}
+                transform={
+                  "translate(" +
+                  (300 + (i - j) * 25.5) +
+                  " " +
+                  (46 + (i + j) * 13.25 - lift) +
+                  ")"
+                }
+              >
+                <path
+                  d="M-24 0V15L0 27.5L24 15V0"
+                  fill="url(#orange)"
+                  stroke="#cc3b00"
+                  strokeWidth=".6"
+                />
+                <path
+                  d="M0 -12.5L24 0L0 12.5L-24 0Z"
+                  fill={lift ? "#ffbb8f" : "url(#hot)"}
+                  stroke="#ffc89d"
+                  strokeWidth=".8"
+                />
+              </g>
+            );
+          }),
+        )}
+      </g>
+      {[
+        ["Retrieval", 448, 123, 499, 75],
+        ["Embeddings", 153, 231, 72, 192],
+        ["Documents", 447, 323, 515, 280],
+      ].map(([title, x, y, a, b]) => (
+        <g key={title}>
+          <path d={`M${x} ${y}L${a} ${b}v-11`} stroke="#797974" fill="none" />
+          <circle cx={x} cy={y} r="4" fill="#ff5617" stroke="white" />
+          <rect
+            x={+a - 49}
+            y={+b - 36}
+            width="98"
+            height="26"
+            rx="4"
+            fill="#fff"
+            stroke="#dfded9"
+          />
+          <text
+            textAnchor="middle"
+            x={a}
+            y={+b - 19}
+            fontFamily="IBM Plex Mono"
+            fontSize="12"
+          >
+            {title}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}

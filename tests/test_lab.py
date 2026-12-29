@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from test_system import register
 
 from qelvo.api import app, rates
 from qelvo.metrics import Example, score
 from qelvo.worker import tick
+from tests.test_system import register
 
 
 def test_score():
