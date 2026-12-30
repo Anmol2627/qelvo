@@ -18,6 +18,7 @@ import {
 } from "./client";
 import { Select } from "./main";
 import { title, type Item, useProject } from "./project";
+import { Builder, Preview, Sources, activeDocs } from "./Builder";
 
 export function Knowledge() {
   const { docs, act, base, busy, tab, remove } = useProject(),
@@ -128,6 +129,36 @@ export function Knowledge() {
       {doc && docs.some((d) => d.id === doc.id) && (
         <div className="panel">
           <h3>{title(doc)}</h3>
+          {doc.data.metadata && (
+            <p>
+              {[
+                doc.data.metadata.title,
+                doc.data.metadata.author,
+                doc.data.metadata.format.toUpperCase(),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          {doc.data.quality && (
+            <div className="advice">
+              <strong>Extraction review</strong>
+              {doc.data.quality.length ? (
+                doc.data.quality.map((note) => <p key={note}>{note}</p>)
+              ) : (
+                <p>
+                  No obvious text issues detected. Check the sections below
+                  before indexing.
+                </p>
+              )}
+              {doc.data.metadata?.format === "pdf" && (
+                <small>
+                  PDF headings and tables are estimated from type size and
+                  spacing.
+                </small>
+              )}
+            </div>
+          )}
           <div className="stats">
             {Object.entries(doc.data.profile).map(([k, v]) => (
               <div key={k}>
@@ -160,6 +191,9 @@ function Inspector({ id }: { id: string }) {
   const [info, I] = useState<{
       chunks: Hit[];
       points: number[][];
+      dimensions: number;
+      vector_bytes: number;
+      norm_range: number[];
       index_ms: number;
     }>(),
     [selected, S] = useState(0);
@@ -175,7 +209,10 @@ function Inspector({ id }: { id: string }) {
       {info && chunk && (
         <>
           <p>
-            {info.chunks.length} chunks · {info.index_ms.toFixed(1)} ms to index
+            {info.chunks.length} {info.chunks.length === 1 ? "chunk" : "chunks"}{" "}
+            · {info.index_ms.toFixed(1)} ms to index · {info.dimensions}{" "}
+            dimensions · {(info.vector_bytes / 1024).toFixed(1)} KiB of vectors
+            · L2 norms {info.norm_range.map((n) => n.toFixed(3)).join(" – ")}
           </p>
           <svg className="plot" viewBox="0 0 320 160">
             {info.points.map(([x, y], i) => (
@@ -227,9 +264,22 @@ export function Studio() {
       tab,
       remove,
       docs,
+      selection,
+      selectDocs,
+      query,
     } = useProject(),
     [name, N] = useState("Baseline"),
+    [code, editCode] = useState<string | null>(null),
     [stage, S] = useState(0);
+  const selected = activeDocs(docs, selection);
+  async function validate(raw: string) {
+    if (raw.length > 32000)
+      throw Error("Configuration exceeds 32,000 characters");
+    const parsed = JSON.parse(raw);
+    const config = await api<Config>(base + "/validate", parsed);
+    C(config);
+    editCode(null);
+  }
   const providers = items.filter((i) => i.kind === "provider");
   const versions = items.filter((i) => i.kind === "pipeline");
   const opts = (label: string, key: keyof Config, list: string[]) => (
@@ -259,181 +309,224 @@ export function Studio() {
       />
     </label>
   );
-  const stages = ["Chunking", "Embedding", "Retrieval", "Generation"];
   return (
     <>
-      <div className="panel">
-        <div className="flow">
-          {[c.chunk, c.model, c.retrieval, c.provider].map((v, i) => (
-            <button
-              key={i}
-              className={stage === i ? "chosen" : ""}
-              onClick={() => S(i)}
-            >
-              <small>
-                0{i + 1} / {stages[i]}
-              </small>
-              {v}
-            </button>
-          ))}
-        </div>
-        <div className="fields">
-          {stage === 0 && (
-            <>
-              {opts("Chunk strategy", "chunk", [
-                "fixed",
-                "recursive",
-                "sentence",
-                "semantic",
-                "structure",
-                "parent-child",
-              ])}
-              {num("Chunk size · tokens", "size", 16, 240)}
-              {num("Overlap · tokens", "overlap", 0, c.size / 2)}
-              {c.chunk === "semantic" &&
-                num("Similarity threshold", "semantic", -1, 1, 0.05)}
-            </>
-          )}
-          {stage === 1 && (
-            <>
-              {opts("Embedding model", "model", ["MiniLM", "BGE"])}
-              <p>
-                {c.model === "BGE"
-                  ? "BGE small English v1.5 · CLS"
-                  : "all-MiniLM-L6-v2 · mean"}{" "}
-                pooling · 384 dimensions · cosine similarity
-              </p>
-            </>
-          )}
-          {stage === 2 && (
-            <>
-              {opts("Method", "retrieval", [
-                "hybrid",
-                "dense",
-                "BM25",
-                "RRF",
-                "MMR",
-              ])}
-              {opts("Architecture", "mode", [
-                "standard",
-                "advanced",
-                "corrective",
-                "adaptive",
-                "agentic",
-              ])}
-              {opts("Query transform", "transform", [
-                "none",
-                "rewrite",
-                "multi",
-                "decompose",
-              ])}
-              {num("Top K", "k", 1, 20)}
-              {num("Candidates", "candidates", c.k, 100)}
-              {num("Dense weight / MMR relevance", "alpha", 0, 1, 0.05)}
-              {num("Score threshold", "threshold", -1, 10, 0.001)}
-              {num("Context token limit", "budget", 16, 6000)}
-              {opts("Filter by source · blank for all", "source", [
-                "",
-                ...new Set(docs.map((d) => d.name)),
-              ])}
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={c.rerank}
-                  onChange={(e) => C({ ...c, rerank: e.target.checked })}
-                />{" "}
-                Rerank by term coverage
-              </label>
-              {num("Cross-encoder depth · 0 disables", "cross_depth", 0, 20)}
-            </>
-          )}
-          {stage === 3 && (
-            <>
-              <Select
-                label="Provider"
-                value={c.provider}
-                options={["Extractive", ...providers.map((i) => i.name)]}
-                set={(provider) =>
-                  C({
-                    ...c,
-                    provider,
-                    llm:
-                      providers.find((i) => i.name === provider)?.data
-                        .models[0] || "",
-                  })
-                }
-              />
-              {c.provider === "Extractive" ? (
-                <p>
-                  Quote the highest-overlap sentence with its source. Connect a
-                  model in Settings for generative answers.
-                </p>
-              ) : (
+      <div className="panel builder">
+        <Sources selected={selected} locked={code !== null} />
+        <Builder
+          stage={stage}
+          select={S}
+          code={code}
+          edit={editCode}
+          validate={validate}
+        />
+        {code === null && (
+          <>
+            <div className="fields">
+              {stage === 0 && (
                 <>
-                  {opts(
-                    "Model",
-                    "llm",
-                    providers.find((i) => i.name === c.provider)?.data.models ||
-                      [],
-                  )}
-                  {num("Temperature", "temperature", 0, 2, 0.1)}
-                  {num("Output tokens", "output", 32, 1500)}
-                  <label>
-                    System prompt
-                    <textarea
-                      value={c.prompt}
-                      onChange={(e) => C({ ...c, prompt: e.target.value })}
-                    />
-                  </label>
+                  {opts("Chunk strategy", "chunk", [
+                    "fixed",
+                    "recursive",
+                    "sentence",
+                    "semantic",
+                    "structure",
+                    "parent-child",
+                  ])}
+                  {num("Chunk size · tokens", "size", 16, 240)}
+                  {num("Overlap · tokens", "overlap", 0, c.size / 2)}
+                  {c.chunk === "semantic" &&
+                    num("Similarity threshold", "semantic", -1, 1, 0.05)}
+                </>
+              )}
+              {stage === 1 && (
+                <>
+                  {opts("Embedding model", "model", ["MiniLM", "BGE"])}
+                  {opts("Vector search", "backend", ["numpy", "faiss"])}
+                  {opts("Similarity metric", "metric", [
+                    "cosine",
+                    "euclidean",
+                    "manhattan",
+                  ])}
                   <p>
-                    Questions and retrieved text will be sent to {c.provider}.
-                    Provider charges may apply.
+                    {c.model === "BGE"
+                      ? "BGE small English v1.5 · CLS"
+                      : "all-MiniLM-L6-v2 · mean"}{" "}
+                    pooling · 384 dimensions · normalized
                   </p>
                 </>
               )}
-            </>
-          )}
-        </div>
-        <div className="row controls">
-          <input
-            aria-label="Pipeline name"
-            value={name}
-            onChange={(e) => N(e.target.value)}
-          />
-          <button
-            className="primary"
-            disabled={busy || !name}
-            onClick={() =>
-              act(
-                () => api(base + "/pipelines", { name, config: c }),
-                "Index job queued",
-              )
-            }
-          >
-            Save & index
-          </button>
-          <button onClick={() => download("pipeline.json", c)}>
-            Save JSON
-          </button>
-          <label className="filebtn">
-            Import JSON
-            <input
-              type="file"
-              accept=".json"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  act(async () =>
-                    C({ ...settings.config, ...JSON.parse(await file.text()) }),
-                  );
-              }}
-            />
-          </label>
-        </div>
-        <p>
-          Uses the latest ready version of each document. Saving creates a new
-          pipeline version.
-        </p>
+              {stage === 2 && (
+                <>
+                  {opts("Method", "retrieval", [
+                    "hybrid",
+                    "dense",
+                    "BM25",
+                    "RRF",
+                    "MMR",
+                  ])}
+                  {opts("Architecture", "mode", [
+                    "standard",
+                    "advanced",
+                    "corrective",
+                    "adaptive",
+                    "agentic",
+                  ])}
+                  {opts("Query transform", "transform", [
+                    "none",
+                    "rewrite",
+                    "multi",
+                    "expand",
+                    "decompose",
+                  ])}
+                  {c.transform === "expand" && (
+                    <p>
+                      Run a second search with up to three terms from the top
+                      matching chunks. Inspect the expanded query in the
+                      retrieval trace.
+                    </p>
+                  )}
+                  {num("Top K", "k", 1, 20)}
+                  {num("Candidates", "candidates", c.k, 100)}
+                  {num("Dense weight / MMR relevance", "alpha", 0, 1, 0.05)}
+                  {num("Score threshold", "threshold", -1, 10, 0.001)}
+                  {num("Context token limit", "budget", 16, 6000)}
+                  {opts("Filter by source · blank for all", "source", [
+                    "",
+                    ...new Set(selected.map((d) => d.name)),
+                  ])}
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={c.rerank}
+                      onChange={(e) => C({ ...c, rerank: e.target.checked })}
+                    />{" "}
+                    Rerank by term coverage
+                  </label>
+                  {num(
+                    "Cross-encoder depth · 0 disables",
+                    "cross_depth",
+                    0,
+                    20,
+                  )}
+                </>
+              )}
+              {stage === 3 && (
+                <>
+                  <Select
+                    label="Provider"
+                    value={c.provider}
+                    options={["Extractive", ...providers.map((i) => i.name)]}
+                    set={(provider) =>
+                      C({
+                        ...c,
+                        provider,
+                        llm:
+                          providers.find((i) => i.name === provider)?.data
+                            .models[0] || "",
+                      })
+                    }
+                  />
+                  {c.provider === "Extractive" ? (
+                    <p>
+                      Quote the highest-overlap sentence with its source.
+                      Connect a model in Settings for generative answers.
+                    </p>
+                  ) : (
+                    <>
+                      {opts(
+                        "Model",
+                        "llm",
+                        providers.find((i) => i.name === c.provider)?.data
+                          .models || [],
+                      )}
+                      {num("Temperature", "temperature", 0, 2, 0.1)}
+                      {num("Output tokens", "output", 32, 1500)}
+                      <label>
+                        System prompt
+                        <textarea
+                          value={c.prompt}
+                          onChange={(e) => C({ ...c, prompt: e.target.value })}
+                        />
+                      </label>
+                      <p>
+                        Questions and retrieved text will be sent to{" "}
+                        {c.provider}. Provider charges may apply.
+                      </p>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+            {stage === 0 && selected.length > 0 && (
+              <Preview docs={selected} key={selected.map((d) => d.id).join()} />
+            )}
+            {stage === 1 && (
+              <small>
+                NumPy and FAISS both search the full index locally. Cosine and
+                Euclidean give the same order on unit vectors, but thresholds
+                and hybrid scores can change. Distance scores use 1 / (1 +
+                distance).
+              </small>
+            )}
+            <div className="row controls actionsbar">
+              <input
+                aria-label="Pipeline name"
+                value={name}
+                onChange={(e) => N(e.target.value)}
+              />
+              <button
+                className="primary"
+                disabled={
+                  busy ||
+                  !name.trim() ||
+                  !selected.length ||
+                  (selection !== null && selected.length !== selection.length)
+                }
+                onClick={() =>
+                  act(
+                    () =>
+                      api(base + "/pipelines", {
+                        name,
+                        config: c,
+                        documents: selected.map((d) => d.id),
+                      }),
+                    "Index job queued",
+                  )
+                }
+              >
+                Save & index
+              </button>
+              <button onClick={() => download("pipeline.json", c)}>
+                Save JSON
+              </button>
+              <label className="filebtn">
+                Import JSON
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (file)
+                      act(async () => {
+                        if (file.size > 32000)
+                          throw Error(
+                            "Choose a pipeline JSON file up to 32 KB",
+                          );
+                        await validate(await file.text());
+                      }, "Configuration imported");
+                  }}
+                />
+              </label>
+            </div>
+            <small>
+              {selected.length
+                ? "Saving creates a version with the selected sources."
+                : "Add or select a processed document to index."}
+            </small>
+          </>
+        )}
       </div>
       {versions.length > 0 && <h3>Versions</h3>}
       <div className="pair">
@@ -444,21 +537,30 @@ export function Studio() {
             </h4>
             <p>
               {v.data.config.chunk} / {v.data.config.model} /{" "}
-              {v.data.config.retrieval} / k={v.data.config.k}
+              {v.data.config.retrieval} / k={v.data.config.k} ·{" "}
+              {v.data.config.backend} · {v.data.config.metric}
             </p>
             {v.error && <p role="alert">{v.error}</p>}
             <div className="row controls">
               <button
                 onClick={() => {
+                  editCode(null);
+                  selectDocs(v.data.documents);
                   N(v.name);
                   C(v.data.config);
+                  window.scrollTo(0, 0);
                 }}
               >
                 Load version
               </button>
               {v.state === "ready" && (
                 <>
-                  <button onClick={() => tab("Playground")}>
+                  <button
+                    onClick={() => {
+                      query(v.id);
+                      tab("Playground");
+                    }}
+                  >
                     <Play size={14} /> Query
                   </button>
                   <button
@@ -495,9 +597,16 @@ export function Studio() {
   );
 }
 export function Playground({ save }: { save: (q: string, d: string) => void }) {
-  const { pipes, base, tab, busy, act } = useProject(),
+  const { pipes, base, tab, busy, act, queryVersion } = useProject(),
     [q, Q] = useState(""),
-    [ids, I] = useState(pipes.slice(0, 2).map((p) => p.id)),
+    [ids, I] = useState(
+      queryVersion
+        ? [queryVersion]
+        : pipes
+            .filter((p) => p.data.config.provider === "Extractive")
+            .slice(0, 2)
+            .map((p) => p.id),
+    ),
     [results, R] = useState<{ id: string; r?: Result; error?: string }[]>([]);
   if (!pipes.length)
     return (
@@ -512,6 +621,7 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
             <label key={p.id} className="check">
               <input
                 type="checkbox"
+                disabled={!ids.includes(p.id) && ids.length >= 4}
                 checked={ids.includes(p.id)}
                 onChange={(e) =>
                   I(
@@ -521,10 +631,18 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
                   )
                 }
               />
-              {title(p)}
+              {title(p)} · {p.data.config.provider}
             </label>
           ))}
         </div>
+        {pipes.some(
+          (p) => ids.includes(p.id) && p.data.config.provider !== "Extractive",
+        ) && (
+          <p role="alert">
+            Running this query sends the question and retrieved text to the
+            selected providers. Provider charges may apply.
+          </p>
+        )}
         <form
           className="row controls"
           onSubmit={(e) => {
@@ -561,20 +679,45 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
         </form>
       </div>
       {results.length > 0 && (
-        <button onClick={() => download("comparison.json", results)}>
+        <button
+          onClick={() =>
+            download(
+              "comparison.json",
+              results.map((result) => ({
+                ...result,
+                version: pipes.find((p) => p.id === result.id)?.data,
+              })),
+            )
+          }
+        >
           Export comparison
         </button>
       )}
       <div className="pair">
         {results.map(({ id, r, error }) => (
           <div key={id} className="panel">
-            <h3>{pipes.find((p) => p.id === id)?.name || "Removed version"}</h3>
+            {pipes
+              .filter((p) => p.id === id)
+              .map((p) => (
+                <div key={p.id}>
+                  <h3>{title(p)}</h3>
+                  <small>
+                    {p.data.config.chunk} {p.data.config.size} /{" "}
+                    {p.data.config.overlap} · {p.data.config.model} ·{" "}
+                    {p.data.config.backend} · {p.data.config.metric} ·{" "}
+                    {p.data.config.retrieval} · K {p.data.config.k}
+                  </small>
+                </div>
+              ))}
             {error && <p role="alert">{error}</p>}
             {r && (
               <>
                 <small>
                   {r.latency_ms.toFixed(2)} ms · {r.context_tokens} context
-                  tokens · cost unknown
+                  tokens{" "}
+                  {r.usage?.total_tokens
+                    ? " · " + r.usage.total_tokens + " provider tokens"
+                    : ""}
                 </small>
                 <p>{r.answer}</p>
                 {r.sources.map((s, i) => (

@@ -14,6 +14,9 @@ export type Item = {
   data: {
     sections: Hit[];
     profile: Record<string, string | number>;
+    quality?: string[];
+    metadata?: { title: string; author: string; format: string };
+    sources?: { id: string; name: string; version: number }[];
     version: number;
     models: string[];
     config: Config;
@@ -23,12 +26,13 @@ export type Item = {
     held_out?: Trial;
     events: string[];
     stop: string;
-    settings: { objective: string; trials: number };
+    settings: { objective: string; trials: number; max_ms: number };
     documents: string[];
     elapsed: number;
   };
 };
 export type Example = {
+  evidence?: string;
   question: string;
   expected: string;
   relevant: string[];
@@ -42,6 +46,10 @@ export const projectContext = createContext<{
   docs: Item[];
   config: Config;
   setConfig: (c: Config) => void;
+  selection: string[] | null;
+  selectDocs: (ids: string[] | null) => void;
+  queryVersion: string;
+  query: (id: string) => void;
   tab: (s: string) => void;
   act: (f: () => Promise<unknown>, message?: string) => Promise<void>;
   busy: boolean;

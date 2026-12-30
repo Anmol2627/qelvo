@@ -8,6 +8,8 @@ Open [interactive OpenAPI](http://localhost:8000/docs) on a running instance. Th
 - GET /api/me lists workspaces and projects. POST /api/spaces and /api/spaces/{sid}/projects accept a name.
 - For a project use /api/projects/{pid}. POST /upload with multipart field file, then GET the project to poll queued entries. POST /pipelines with name and config. Only ready versions can be queried via POST /query/{eid}.
 - POST /datasets and /runs create labeled data and experiments. GET /items/{eid} returns detail. POST /cancel/{eid} or /retry/{eid} for eligible jobs.
+- POST /validate with a configuration object to check it. POST /preview/{document_id} with the same object to inspect a bounded chunk sample. GET /inspect/{pipeline_id} includes dimensions, vector size in bytes and the range of L2 norms.
+- POST /datasets/preview with a CSV or JSON file in multipart field file. Verify the draft before saving. POST /runs accepts an optional baseline pipeline ID to pin the document versions. POST /runs/{run_id}/replay reuses the original inputs for a completed experiment. See [experiment formats](experiments.md).
 - GET /export/{eid} downloads a ZIP. Original documents and provider keys are excluded.
 - POST /deployments takes a pipeline ID, approved=true and a lifetime quota. The key is returned once. POST /deployments/{id}/rotate or /revoke to replace or revoke it. Inspect GET /deployments for usage.
 

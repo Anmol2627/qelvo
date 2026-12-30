@@ -1,5 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 export type Config = {
+  backend: string;
+  metric: string;
   size: number;
   overlap: number;
   k: number;
@@ -42,7 +44,7 @@ export type Result = {
   trace: Record<string, unknown>[];
   passes: Record<string, unknown>[];
   cost: number | null;
-  usage?: object;
+  usage?: { total_tokens?: number };
 };
 export const settings: {
   url: string;

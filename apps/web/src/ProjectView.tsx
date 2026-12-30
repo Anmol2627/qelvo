@@ -32,6 +32,8 @@ export function ProjectView({
     [error, E] = useState(""),
     [note, N] = useState(""),
     [config, setConfig] = useState(settings.config),
+    [selection, selectDocs] = useState<string[] | null>(null),
+    [queryVersion, query] = useState(""),
     [draft, D] = useState<Example>({
       question: "",
       expected: "",
@@ -85,7 +87,9 @@ export function ProjectView({
       confirm(
         item.kind === "document"
           ? "Delete this version, dependent indexes, pipelines, runs and linked evaluation datasets?"
-          : "Permanently remove " +
+          : item.kind === "dataset"
+            ? "Delete this dataset? Saved experiments retain their own copy of the questions until you delete the experiments."
+            : "Permanently remove " +
               item.name +
               " and its dependent deployments?",
       )
@@ -114,6 +118,10 @@ export function ProjectView({
         docs,
         config,
         setConfig,
+        selection,
+        selectDocs,
+        queryVersion,
+        query,
         tab,
         act,
         busy,
@@ -132,6 +140,7 @@ export function ProjectView({
                 aria-current={screen === t ? "page" : undefined}
                 className={screen === t ? "active" : ""}
                 onClick={() => {
+                  if (t === "Playground") query("");
                   tab(t);
                   E("");
                   N("");

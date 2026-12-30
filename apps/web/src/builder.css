@@ -1,0 +1,401 @@
+.work .builder {
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.builderbar {
+  margin: 22px 0 14px;
+  flex-wrap: wrap;
+}
+.work .builderbar h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.switch {
+  display: flex;
+  padding: 3px;
+  background: #f5f4f0;
+  border-radius: 9px;
+  border: 1px solid #eceae6;
+}
+.switch button,
+.canvasTools button {
+  background: transparent;
+  border-color: transparent;
+  font-size: 13px;
+  min-height: 30px;
+  padding: 4px 10px;
+  color: #625e59;
+  gap: 6px;
+}
+.switch button[aria-pressed="true"] {
+  color: #232321;
+  background: white;
+  box-shadow: 0 1px 4px #2b1e141a;
+  border-color: #e6e3dd;
+  border-radius: 6px;
+}
+.sourcesbar {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #eeeae4;
+  padding-bottom: 14px;
+}
+.work .sourcesbar details {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  max-width: 100%;
+}
+.sourcesbar details[open] {
+  order: 2;
+  width: 100%;
+}
+.work .sourcesbar summary {
+  font:
+    500 13px "Inter Variable",
+    sans-serif;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 28px;
+  padding: 0;
+}
+.work .sourcesbar summary:after {
+  margin-left: 4px;
+}
+.work .recommend summary {
+  color: #af390f;
+}
+.recommend small {
+  display: block;
+  margin: 10px 0;
+}
+.canvasbox {
+  background: radial-gradient(#dedbd4 0.8px, transparent 1px) 0 0/14px 14px
+    #faf9f6;
+  border: 1px solid #e3dfd8;
+  border-radius: 12px;
+  overflow: auto;
+  padding: 0 18px;
+}
+.canvas {
+  height: 182px;
+  position: relative;
+  isolation: isolate;
+}
+.canvas > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.canvas .stage {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid #d9d6ce;
+  display: grid;
+  gap: 5px;
+  justify-content: stretch;
+  align-content: center;
+  text-align: left;
+  width: 20%;
+  height: 100px;
+  padding: 12px 14px;
+  background: white;
+  box-shadow: 0 3px 7px #44331f0a;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  border-radius: 11px;
+}
+.stage:active {
+  cursor: grabbing;
+}
+.stage[aria-pressed="true"] {
+  border-color: #f25821;
+  box-shadow:
+    0 0 0 3px #ff571c16,
+    0 3px 8px #dd480b0d;
+  z-index: 1;
+}
+.stage:not(:last-child):after,
+.stage:not(:first-of-type):before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  right: -5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #b1aea8;
+  background: white;
+  border-radius: 50%;
+}
+.stage:not(:first-of-type):before {
+  right: auto;
+  left: -5px;
+}
+.stage[aria-pressed="true"]:after,
+.stage[aria-pressed="true"]:before {
+  border-color: #fc5819;
+  background: #ff6b2d;
+}
+.stage span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #686562;
+  font-size: 12px;
+}
+.stage[aria-pressed="true"] span {
+  color: #bd3908;
+}
+.stage strong {
+  text-transform: capitalize;
+  font-size: 18px;
+  letter-spacing: -0.035em;
+  font-weight: 560;
+}
+.stage small {
+  font: 12px var(--mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.canvasTools {
+  gap: 4px;
+  min-height: 36px;
+  margin: 5px 0;
+}
+.canvasTools small {
+  font-size: 12px;
+}
+.canvasTools button {
+  padding: 4px 6px;
+}
+.canvasTools button:disabled {
+  cursor: default;
+}
+.builder .codeInput {
+  background: #232422;
+  color: #fff5e3;
+  font: 13px/1.7 var(--mono);
+  resize: vertical;
+  padding: 18px;
+}
+.actionsbar {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 10px;
+  margin-top: 18px;
+}
+.advice,
+.preview,
+.insight {
+  background: #faf9f6;
+  border: 1px solid #ece9e0;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.preview select {
+  width: min(275px, 100%);
+  background: white;
+  margin: 0;
+}
+.advice p,
+.insight p {
+  margin: 6px 0;
+}
+.chunkbars {
+  display: flex;
+  align-items: end;
+  overflow: auto;
+  gap: 3px;
+  min-height: 72px;
+  margin-bottom: 12px;
+}
+.chunkbars button {
+  min-height: 10px;
+  background: #edc3ae;
+  border-radius: 4px 4px 0 0;
+  border: 0;
+  flex: 1 0 13px;
+  padding: 0;
+  max-width: 40px;
+}
+.chunkbars button[aria-pressed="true"],
+.chunkbars button:hover {
+  background: var(--orange);
+}
+.work .fields label {
+  align-content: start;
+  min-width: 0;
+}
+.work .fields p {
+  margin: 0;
+}
+.work mark {
+  background: #ffd8bf;
+}
+.work .stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+}
+.work .stats small {
+  text-transform: capitalize;
+}
+.work .stats strong {
+  overflow-wrap: anywhere;
+}
+.work .pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(435px, 100%), 1fr));
+}
+.work .controls {
+  flex-wrap: wrap;
+}
+.work .controls input {
+  min-width: min(165px, 100%);
+}
+.work .controls .check input {
+  min-width: 16px;
+}
+.work .controls label {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.work .controls button {
+  white-space: normal;
+}
+.work .panel {
+  min-width: 0;
+}
+.work pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.insight {
+  margin: 16px 0;
+}
+.work .changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.changes span {
+  font: 12px var(--mono);
+  border: 1px solid #dedbd3;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  text-align: center;
+  margin: 18px 0;
+}
+.week div {
+  display: grid;
+  gap: 5px;
+}
+.week i {
+  background: #f67239;
+  border-radius: 4px 4px 0 0;
+}
+.week small {
+  font-size: 11px;
+}
+@media (max-width: 1050px) {
+  .canvas .stage {
+    padding: 10px;
+  }
+  .canvasbox {
+    padding: 0 10px;
+  }
+  .stage small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .canvasbox {
+    padding: 12px;
+  }
+  .canvas {
+    display: grid;
+    height: auto;
+    width: 100% !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .canvas .stage {
+    position: relative;
+    transform: none;
+    top: auto !important;
+    left: auto !important;
+    width: 100%;
+    cursor: pointer;
+    touch-action: auto;
+  }
+  .canvasTools,
+  .canvas > svg,
+  .stage:after,
+  .stage:before {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .work .builder {
+    padding: 14px;
+  }
+  .sourcesbar {
+    gap: 5px;
+  }
+  .work .sourcesbar summary {
+    font-size: 12px;
+  }
+  .canvasbox {
+    padding: 7px;
+  }
+  .canvas {
+    gap: 7px;
+  }
+  .canvas .stage {
+    padding: 7px;
+    height: 86px;
+  }
+  .stage span {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .stage strong {
+    font-size: 15px;
+  }
+  .stage small {
+    font-size: 10px;
+  }
+  .actionsbar {
+    gap: 8px;
+  }
+  .preview {
+    padding: 10px;
+  }
+  .work .panel {
+    overflow-wrap: anywhere;
+  }
+  .work .week small {
+    font-size: 10px;
+  }
+  .work .controls input {
+    flex-basis: 100%;
+  }
+  .work .controls .check input {
+    flex: 0 0 16px;
+  }
+}

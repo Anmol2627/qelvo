@@ -28,11 +28,39 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await button("Inspect").click();
   await expect(page.getByText(/Packages ship/)).toBeVisible();
   await button("Build pipeline").click();
+  await button("Preview chunks").click();
+  await expect(page.getByText(/Full document/)).toBeVisible();
+  await page.getByText("Suggested settings").click();
+  await button("Apply suggestion").click();
+  await page.getByText("Suggested settings").click();
+  await button("JSON").click();
+  const json = page.getByLabel("Pipeline JSON");
+  const cfg = JSON.parse(await json.inputValue());
+  expect(cfg.chunk).toEqual("structure");
+  await json.fill(JSON.stringify({ ...cfg, overlap: 999 }));
+  await button("Validate & apply").click();
+  await expect(page.getByRole("alert")).toContainText("Overlap");
+  await json.fill(
+    JSON.stringify({ ...cfg, backend: "faiss", metric: "manhattan" }),
+  );
+  await button("Validate & apply").click();
+  await page.getByRole("button", { name: /Embedding.*MiniLM/ }).click();
+  await expect(page.getByLabel("Vector search")).toHaveValue("faiss");
+  await expect(page.getByLabel("Similarity metric")).toHaveValue("manhattan");
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.screenshot({
+    path: "docs/screens/mobile-studio.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await button("Save & index").click();
   await button("Inspect chunks").click();
   await expect(page.getByText(/PCA projection/)).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await page.screenshot({ path: "docs/screens/studio.png" });
+  await page.screenshot({ path: "docs/screens/studio.png", fullPage: true });
   await button("Query").click();
   await page
     .getByPlaceholder("Ask your documents a question")
@@ -42,12 +70,25 @@ test("register, ingest, index, query, evaluate and deploy", async ({
     page.getByText(/Packages ship in five days/).first(),
   ).toBeVisible();
   await button("Review in Lab").click();
+  await page.getByLabel("Required passage").fill("five days");
+  await page.getByLabel("Expected answer").fill("Packages ship in five days.");
   await button("Save dataset").click();
+  await page.getByLabel("Search method").selectOption("sweep");
+  await page.getByLabel("Compare one setting").selectOption("metric");
   await button("Start experiment").click();
   await expect(page.getByText(/leads within/)).toBeVisible({ timeout: 30000 });
+  await expect(button("Replay experiment")).toBeVisible();
+  await expect(page.getByText(/Tied on quality/)).toBeVisible();
+  await button("Inspect questions").click();
+  await expect(page.getByText("Trial 3 · mrr", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "docs/screens/lab.png", fullPage: true });
+  await button("Replay experiment").click();
+  await expect(button("Replay experiment")).toHaveCount(2);
   await button("Deploy").click();
   await button("Publish").click();
   await expect(page.getByText(/Copy this private key/)).toBeVisible();
+  await page.getByText("Activity by day and version").click();
+  await expect(page.getByText(/No requests yet/)).toBeVisible();
   await button("revoke").click();
   await expect(page.getByText(/Revoked/)).toBeVisible();
   await page.reload();

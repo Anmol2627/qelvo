@@ -14,6 +14,14 @@ type Deployment = {
   p50: number | null;
   p95: number | null;
   context_tokens: number;
+  daily: { day: string; requests: number; failed: number }[];
+  versions: {
+    pipeline: string;
+    requests: number;
+    failed: number;
+    p95: number;
+    tokens: number;
+  }[];
 };
 export function Deploy() {
   const { base, pipes, act, busy } = useProject();
@@ -109,14 +117,77 @@ export function Deploy() {
         return (
           <div className="panel" key={d.id}>
             <h3>
-              {pipes.find((p) => p.id === d.pipeline)?.name} ·{" "}
-              {d.revoked ? "Revoked" : d.active ? "Active" : "Paused"}
+              {pipes
+                .filter((p) => p.id === d.pipeline)
+                .map(title)
+                .join("")}{" "}
+              · {d.revoked ? "Revoked" : d.active ? "Active" : "Paused"}
             </h3>
             <p>
               {d.used} / {d.quota} requests · {d.success} succeeded · {d.failed}{" "}
               failed · P50 {d.p50?.toFixed(2) ?? "—"} ms · P95{" "}
               {d.p95?.toFixed(2) ?? "—"} ms · {d.context_tokens} context tokens
             </p>
+            <details>
+              <summary>Activity by day and version</summary>
+              <small>
+                Requests over the last seven days · UTC · includes failures
+              </small>
+              <div className="week">
+                {d.daily.map((day) => (
+                  <div key={day.day}>
+                    <strong>{day.requests}</strong>
+                    <i
+                      title={day.failed + " failed"}
+                      style={{
+                        height: Math.max(
+                          2,
+                          (day.requests * 80) /
+                            Math.max(...d.daily.map((d) => d.requests), 1),
+                        ),
+                      }}
+                    />
+                    <small>{day.day}</small>
+                  </div>
+                ))}
+              </div>
+              {d.versions.length ? (
+                <div className="table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Version</th>
+                        <th>Requests</th>
+                        <th>Failed</th>
+                        <th>P95 ms</th>
+                        <th>Context tokens</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.versions.map((v) => (
+                        <tr key={v.pipeline}>
+                          <td>
+                            {pipes
+                              .filter((p) => p.id === v.pipeline)
+                              .map(title)
+                              .join("") || "Removed version"}
+                          </td>
+                          <td>{v.requests}</td>
+                          <td>{v.failed}</td>
+                          <td>{v.p95.toFixed(1)}</td>
+                          <td>{v.tokens}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>
+                  No requests yet. Use the integration examples to run your
+                  first query.
+                </p>
+              )}
+            </details>
             <pre>{url}</pre>
             <details>
               <summary>Integration examples</summary>

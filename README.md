@@ -29,7 +29,11 @@ For Docker, copy `.env.example` to `.env` only on a new checkout, then use `dock
 4. Review a query in **Lab**. Check the relevant document yourself. Include additional questions and reserve a test split. Compare versions manually or run a bounded Autopilot search.
 5. Review the selected configuration before saving it. Export a ZIP from Studio or explicitly publish a private version under **Deploy**. Copy the key once. [API examples](docs/api.md) cover queries and key management.
 
-![Document workspace](docs/screens/knowledge.png)
+Read the [experiment guide](docs/experiments.md) for passage labels, controlled comparisons, query expansion and replay. Studio supports a visual editor and validated JSON. Compare NumPy or FAISS with cosine, Euclidean or Manhattan similarity. Both use local CPU search.
+
+![Visual pipeline editor](docs/screens/studio.png)
+
+See the [mobile editor](docs/screens/mobile-studio.png) and [example experiment report](docs/screens/lab.png).
 
 ## How it works
 

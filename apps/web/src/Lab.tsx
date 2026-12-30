@@ -1,14 +1,58 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useProject, title, type Example, type Item } from "./project";
-import { api, download } from "./client";
+import { api, download, type Config } from "./client";
 import { Select } from "./main";
 
+function variants(c: Config, field: string): Config[] {
+  const options: Record<string, (string | number | boolean)[]> = {
+    chunk: [
+      "fixed",
+      "recursive",
+      "structure",
+      "sentence",
+      "semantic",
+      "parent-child",
+    ],
+    size: [48, 96, 144, 192, 240].filter((n) => n >= 2 * c.overlap),
+    overlap: [0, 8, 16, 32, 48].filter((n) => n <= c.size / 2),
+    model: ["MiniLM", "BGE"],
+    metric: ["cosine", "euclidean", "manhattan"],
+    backend: ["numpy", "faiss"],
+    retrieval: ["dense", "BM25", "hybrid", "RRF", "MMR"],
+    k: [1, 3, 5, 10, 20].filter((n) => n <= c.candidates),
+    transform: ["none", "rewrite", "multi", "decompose", "expand"],
+    rerank: [true, false],
+    cross_depth: [0, 3, 5, 10].filter((n) => n <= c.candidates),
+  };
+  return [
+    c,
+    ...options[field]
+      .filter((v) => v !== c[field as keyof Config])
+      .map((v) => ({ ...c, [field]: v })),
+  ];
+}
+const fields: Record<string, string> = {
+  chunk: "Chunk strategy",
+  size: "Chunk size",
+  overlap: "Overlap",
+  model: "Embedding model",
+  metric: "Similarity metric",
+  backend: "Vector search",
+  retrieval: "Retrieval method",
+  k: "Top K",
+  transform: "Query transform",
+  rerank: "Term reranking",
+  cross_depth: "Cross-encoder depth",
+};
+
 export function Lab({ draft }: { draft: Example }) {
-  const { items, base, act, pipes, busy, docs } = useProject();
+  const { items, base, act, pipes, busy, docs, remove } = useProject();
   const datasets = items.filter((i) => i.kind === "dataset");
+  const editor = useRef<HTMLDetailsElement>(null);
   const [rows, R] = useState([draft]),
     [name, N] = useState("Evaluation set"),
     [method, M] = useState("autopilot"),
+    [field, F] = useState("model"),
     [objective, O] = useState("mrr"),
     [ds, D] = useState(""),
     [limit, L] = useState(6),
@@ -17,10 +61,21 @@ export function Lab({ draft }: { draft: Example }) {
     [target, T] = useState(1),
     [ids, I] = useState(pipes.slice(0, 2).map((p) => p.id));
   const dataset = datasets.find((i) => i.id === ds) || datasets[0];
-  const configs = pipes
-    .filter((p) => ids.includes(p.id))
-    .map((p) => p.data.config);
-  const trials = method === "manual" ? configs.length : limit;
+  const selected = ids.flatMap((id) => pipes.filter((p) => p.id === id));
+  const baseline = selected[0];
+  const manual = method === "manual";
+  const sweep = method === "sweep";
+  const local = selected.map((p) => ({
+    ...p.data.config,
+    provider: "Extractive",
+    llm: "",
+  }));
+  const configs = manual
+    ? local
+    : sweep && local.length
+      ? variants(local[0], field)
+      : local.slice(0, 1);
+  const trials = manual || sweep ? configs.length : limit;
   const count =
     dataset?.data.examples.filter((e) => e.split !== "test").length || 0;
   function edit(index: number, key: string, value: unknown) {
@@ -28,8 +83,17 @@ export function Lab({ draft }: { draft: Example }) {
   }
   return (
     <>
-      <details className="panel" open={!dataset || !!draft.question}>
+      <details
+        ref={editor}
+        className="panel"
+        open={!dataset || !!draft.question}
+      >
         <summary>New evaluation dataset</summary>
+        <p>
+          Check each source label before saving. Add a short exact passage to
+          test whether search finds the right part of a document. Leave it empty
+          to score the entire file.
+        </p>
         <label>
           Dataset name
           <input value={name} onChange={(e) => N(e.target.value)} />
@@ -74,6 +138,14 @@ export function Lab({ draft }: { draft: Example }) {
               value={r.split}
               set={(v) => edit(i, "split", v)}
             />
+            <label>
+              Required passage (optional)
+              <input
+                maxLength={500}
+                value={r.evidence || ""}
+                onChange={(e) => edit(i, "evidence", e.target.value)}
+              />
+            </label>
             <label className="check">
               <input
                 type="checkbox"
@@ -96,29 +168,32 @@ export function Lab({ draft }: { draft: Example }) {
             Add question
           </button>
           <label className="filebtn">
-            Import JSON
+            Import CSV or JSON
             <input
               type="file"
-              accept=".json"
+              accept=".json,.csv"
               onChange={(e) => {
                 const f = e.target.files?.[0];
+                e.target.value = "";
                 if (f)
                   act(async () => {
-                    const data = JSON.parse(await f.text());
-                    if (
-                      !Array.isArray(data) ||
-                      !data.every(
-                        (r) => r.question && Array.isArray(r.relevant),
-                      )
-                    )
-                      throw Error(
-                        "Expected a list of questions with relevant ID arrays",
-                      );
-                    R(data);
+                    const data = new FormData();
+                    data.append("file", f);
+                    R(await api<Example[]>(base + "/datasets/preview", data));
                   });
               }}
             />
           </label>
+          <button
+            onClick={() =>
+              download(
+                "questions.csv",
+                "question,expected,evidence,relevant,split,answerable\n",
+              )
+            }
+          >
+            CSV template
+          </button>
           <button onClick={() => download("questions.json", rows)}>
             Save draft JSON
           </button>
@@ -146,14 +221,15 @@ export function Lab({ draft }: { draft: Example }) {
               <select value={dataset.id} onChange={(e) => D(e.target.value)}>
                 {datasets.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.name} · {d.data.examples.length} questions
+                    {d.name} · {d.data.examples.length}{" "}
+                    {d.data.examples.length === 1 ? "question" : "questions"}
                   </option>
                 ))}
               </select>
             </label>
             <Select
               label="Search method"
-              options={["manual", "autopilot", "random"]}
+              options={["manual", "sweep", "autopilot", "random"]}
               value={method}
               set={M}
             />
@@ -163,7 +239,19 @@ export function Lab({ draft }: { draft: Example }) {
               value={objective}
               set={O}
             />
-            {method !== "manual" && (
+            {sweep && (
+              <label>
+                Compare one setting
+                <select value={field} onChange={(e) => F(e.target.value)}>
+                  {Object.entries(fields).map(([v, label]) => (
+                    <option value={v} key={v}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!manual && !sweep && (
               <label>
                 Max trials
                 <input
@@ -205,22 +293,45 @@ export function Lab({ draft }: { draft: Example }) {
               </label>
             )}
           </div>
+          <div className="row controls">
+            <button
+              onClick={() => {
+                R(dataset.data.examples);
+                N(dataset.name.slice(0, 70) + " copy");
+                const form = editor.current;
+                if (form) {
+                  form.open = true;
+                  form.scrollIntoView();
+                }
+              }}
+            >
+              Copy to draft
+            </button>
+            <button
+              onClick={() => download("dataset.json", dataset.data.examples)}
+            >
+              Export dataset
+            </button>
+            <button onClick={() => remove(dataset)}>Delete dataset</button>
+          </div>
           <p>
             {method === "manual"
               ? "Compare selected configurations"
               : "Select a baseline for local search"}
-            . Trials use current document versions.
+            .{" "}
+            {baseline
+              ? "All trials use the files from " + title(baseline) + "."
+              : "Select a saved pipeline."}
           </p>
           <div className="row controls">
             {pipes.map((p) => (
               <label className="check" key={p.id}>
                 <input
-                  disabled={p.data.config.provider !== "Extractive"}
                   type={method === "manual" ? "checkbox" : "radio"}
                   checked={
                     method === "manual"
                       ? ids.includes(p.id)
-                      : configs[0] === p.data.config
+                      : baseline?.id === p.id
                   }
                   onChange={(e) =>
                     I(
@@ -236,22 +347,56 @@ export function Lab({ draft }: { draft: Example }) {
               </label>
             ))}
           </div>
+          {sweep && baseline && (
+            <div className="insight">
+              <strong>Change only {fields[field].toLowerCase()}</strong>
+              <div className="changes">
+                {configs.map((c, i) => (
+                  <span key={i}>
+                    {i === 0 ? "Baseline · " : ""}
+                    {String(c[field as keyof Config])}
+                  </span>
+                ))}
+              </div>
+              {configs.length < 2 && (
+                <small>
+                  Adjust the candidate count or overlap to allow more values.
+                </small>
+              )}
+              {baseline.data.config.retrieval === "BM25" &&
+                ["metric", "backend", "model"].includes(field) && (
+                  <small>
+                    BM25 uses keyword scores. Use dense retrieval to measure
+                    embedding differences.
+                  </small>
+                )}
+            </div>
+          )}
           <p>
-            {trials} trials × {count} search questions · local extractive only ·
-            0 provider calls · test split reserved for finalist
+            {trials} {trials === 1 ? "trial" : "trials"} × {count} search{" "}
+            {count === 1 ? "question" : "questions"} · local extractive only · 0
+            provider calls · test split reserved for finalist
           </p>
           <button
             className="primary"
-            disabled={busy || !configs.length || trials * count > 600}
+            disabled={
+              busy ||
+              !configs.length ||
+              (sweep && trials < 2) ||
+              trials * count > 600
+            }
             onClick={() =>
               act(
                 () =>
                   api(base + "/runs", {
-                    name: dataset.name + " / " + method,
+                    name:
+                      dataset.name.slice(0, 48) +
+                      " / " +
+                      (sweep ? fields[field] : method),
                     dataset: dataset.id,
-                    method,
-                    configs:
-                      method === "manual" ? configs : configs.slice(0, 1),
+                    baseline: baseline.id,
+                    method: sweep ? "manual" : method,
+                    configs,
                     objective,
                     max_ms,
                     trials,
@@ -275,7 +420,7 @@ export function Lab({ draft }: { draft: Example }) {
   );
 }
 function Report({ run }: { run: Item }) {
-  const { act, base, tab, setConfig, remove } = useProject(),
+  const { act, base, tab, setConfig, selectDocs, remove, busy } = useProject(),
     [sort, Sort] = useState(run.data.settings.objective),
     [detail, D] = useState<Item>();
   const d = run.data,
@@ -289,6 +434,9 @@ function Report({ run }: { run: Item }) {
     "ndcg",
     "hit",
     "answer_f1",
+    "citation_coverage",
+    "citation_correctness",
+    "abstention_correct",
     "p50",
     "p95",
     "tokens",
@@ -303,7 +451,15 @@ function Report({ run }: { run: Item }) {
         {d.stop || run.error || "In progress"}
       </p>
       <progress value={rows.length} max={d.settings.trials} />
-      <pre>{d.events.join("\n")}</pre>
+      <details>
+        <summary>Run log and sources</summary>
+        <pre>{d.events.join("\n")}</pre>
+        {d.sources?.map((s) => (
+          <p key={s.id}>
+            {s.name} · v{s.version}
+          </p>
+        ))}
+      </details>
       {rows.length > 0 && (
         <>
           <div className="table">
@@ -338,6 +494,11 @@ function Report({ run }: { run: Item }) {
                       <td>
                         {t.config.model} / {t.config.retrieval} · K {t.config.k}{" "}
                         · {t.config.chunk} {t.config.size}
+                        <br />
+                        <small>
+                          {differences(rows[0].config, t.config).join(" · ") ||
+                            (t.i ? "Same configuration" : "Baseline")}
+                        </small>
                       </td>
                       {keys.map((k) => (
                         <td key={k}>{t.metrics[k]?.toFixed(3) ?? "—"}</td>
@@ -385,7 +546,15 @@ function Report({ run }: { run: Item }) {
                 {(
                   rows[d.best].metrics[objective] - rows[0].metrics[objective]
                 ).toFixed(3)}{" "}
-                on {rows[0].metrics.n} questions.{" "}
+                on {rows[0].metrics.n}{" "}
+                {rows[0].metrics.n === 1 ? "question" : "questions"}.{" "}
+                {rows.filter(
+                  (t) =>
+                    t.metrics[objective] === rows[d.best!].metrics[objective] &&
+                    t.metrics.p95 <= d.settings.max_ms,
+                ).length > 1
+                  ? "Tied on quality. Lower P95 latency breaks ties. "
+                  : ""}
                 {rows[0].metrics.n < 30
                   ? "Small sample. Validate on more questions."
                   : ""}
@@ -397,9 +566,35 @@ function Report({ run }: { run: Item }) {
                   {d.held_out.metrics.n} questions)
                 </p>
               )}
+              <div className="insight">
+                <strong>
+                  {d.best === 0 ? "Keep the baseline" : "Changes from baseline"}
+                </strong>
+                <div className="changes">
+                  {differences(rows[0].config, rows[d.best].config).map(
+                    (change) => (
+                      <span key={change}>{change}</span>
+                    ),
+                  )}
+                </div>
+                <p>
+                  P95 {rows[0].metrics.p95.toFixed(1)} →{" "}
+                  {rows[d.best].metrics.p95.toFixed(1)} ms · average context{" "}
+                  {rows[0].metrics.tokens.toFixed(0)} →{" "}
+                  {rows[d.best].metrics.tokens.toFixed(0)} tokens
+                </p>
+                <small>
+                  {rows[d.best].metrics.hit < 1
+                    ? "Inspect missed questions and try a larger K or a different ranker."
+                    : !d.held_out
+                      ? "Reserve test questions to check the result on unseen examples."
+                      : "Review the held-out results before choosing this configuration."}
+                </small>
+              </div>
               <button
                 onClick={() => {
                   setConfig(rows[d.best!].config);
+                  selectDocs(d.documents);
                   tab("Studio");
                 }}
               >
@@ -412,6 +607,19 @@ function Report({ run }: { run: Item }) {
         </>
       )}
       <div className="row controls">
+        {run.state === "ready" && (
+          <button
+            disabled={busy}
+            onClick={() =>
+              act(
+                () => api(base + "/runs/" + run.id + "/replay", {}),
+                "Replay queued with the original documents and trial configurations",
+              )
+            }
+          >
+            Replay experiment
+          </button>
+        )}
         {["queued", "running"].includes(run.state) && (
           <button
             onClick={() => act(() => api(base + "/cancel/" + run.id, {}))}
@@ -455,6 +663,34 @@ function Report({ run }: { run: Item }) {
         </button>
         <button onClick={() => remove(run)}>Delete</button>
       </div>
+      {detail && detail.data.trials[0] && (
+        <div className="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Question</th>
+                {detail.data.trials.map((_, i) => (
+                  <th key={i}>
+                    Trial {i + 1} · {objective}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {detail.data.trials[0].rows.map((row, i) => (
+                <tr key={i}>
+                  <td>{row.question}</td>
+                  {detail.data.trials.map((t, j) => (
+                    <td key={j}>
+                      {t.rows[i].scores[objective]?.toFixed(3) ?? "—"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {detail &&
         detail.data.trials.map((t, i) => (
           <details key={i}>
@@ -464,4 +700,10 @@ function Report({ run }: { run: Item }) {
         ))}
     </div>
   );
+}
+
+function differences(base: Config, c: Config) {
+  return (Object.keys(c) as (keyof Config)[])
+    .filter((k) => c[k] !== base[k])
+    .map((k) => (fields[k] || k) + " " + base[k] + " → " + c[k]);
 }

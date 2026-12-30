@@ -2,6 +2,15 @@
 
 ## Local checks · 2026-12-30
 
+### Experiment Studio update
+
+- 17 pytest tests and five Chromium tests passed on isolated databases. Ruff checks, formatting, mypy, npm lint and the production build passed.
+- Parsed generated PDF and DOCX examples, checked heading and table order, and ran local Tesseract on an image-only English PDF. Verified normalized vector scores across FAISS and NumPy for three metrics, local query expansion, passage-level labels, CSV imports and independent FAISS export execution.
+- Changed a document after a run and replayed its original version. Confirmed unrelated accounts cannot preview another project's source, reference its labels or replay its experiments. Verified deployment aggregates without query text and exercised generation and disconnection with a simulated provider.
+- Chromium exercised the editor on desktop and a 390-pixel viewport, rejected an invalid JSON configuration, ran a three-metric sweep and replayed the saved trial configurations. [Studio](screens/studio.png) and [Lab](screens/lab.png) show test data. The single-question browser scenario verifies workflow only.
+
+### Earlier local checks
+
 - Python 3.12 and Node 22. All eight pytest tests passed. Ruff lint and format checks, mypy, npm lint and the production build passed. Automated tests used isolated databases.
 - The API checks covered two accounts, project isolation, worker lease recovery, ingestion, CPU embeddings, cited answers, project cleanup, credential permissions and standalone export. The provider permission test used a simulated model list. Disabled model padding and truncation after the first short-document test exposed empty chunks.
 - All five Playwright tests passed in Chromium. The suite exercised the sample query and sources at 1440 and 390 pixels, hover and keyboard controls, touch with reduced motion, local registration, indexing, querying, evaluation, deployment, revocation and returning to a saved project after signing in again.
