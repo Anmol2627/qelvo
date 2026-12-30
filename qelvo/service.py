@@ -10,7 +10,7 @@ from models import MODELS
 
 from .db import Entry, Job
 from .engine import Config, Index, np, tokenizer
-from .parse import extract, profile
+from .parse import extract, profile, quality
 
 
 def resource(db: Session, pid: str, eid: str, kind: str = "") -> Entry:
@@ -74,10 +74,13 @@ def process(item: Entry) -> None:
     )
     if count > 60000:
         raise ValueError("Document exceeds 60,000 tokens")
+    stats = dict(profile(sections), tokens=count)
     item.data = {
         **item.data,
         "sections": sections,
-        "profile": dict(profile(sections), tokens=count),
+        "profile": stats,
+        "metadata": sections[0].pop("metadata", {}),
+        "quality": quality(stats),
     }
 
 

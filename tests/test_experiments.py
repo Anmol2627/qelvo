@@ -1,0 +1,185 @@
+import io
+
+import numpy as np
+import pytest
+from docx import Document
+from fastapi.testclient import TestClient
+from PIL import Image, ImageDraw, ImageFont
+from pypdf import PdfWriter
+
+from qelvo.api import app, rates
+from qelvo.parse import extract, ocr_binary, profile, quality
+from qelvo.vectors import searcher
+from qelvo.worker import tick
+from tests.test_system import register
+
+
+@pytest.mark.parametrize("metric", ["cosine", "euclidean", "manhattan"])
+def test_vector_search(metric):
+    rng = np.random.default_rng(4)
+    vectors = rng.normal(size=(100, 384)).astype("float32")
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    a = searcher(vectors, "numpy", metric)
+    b = searcher(vectors, "faiss", metric)
+    for vector in vectors[:3]:
+        np.testing.assert_allclose(a.scores(vector), b.scores(vector), atol=1e-5)
+        assert np.argmax(b.scores(vector)) == np.argmax(a.scores(vector))
+
+
+def test_document_layout():
+    doc = Document()
+    doc.core_properties.title = "Customer help"
+    doc.add_heading("Shipping")
+    doc.add_table(rows=1, cols=1).cell(0, 0).text = "Five days"
+    doc.add_heading("Returns")
+    image = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(image, format="PNG")
+    doc.add_picture(image)
+    buf = io.BytesIO()
+    doc.save(buf)
+    sections = extract("sample.docx", buf.getvalue())
+    assert "Five days" in sections[0]["text"]
+    assert sections[0]["metadata"]["title"] == "Customer help"
+    stats = profile(sections)
+    assert stats["tables"] == stats["images"] == 1
+    assert stats["headings"] == 2 and quality(dict(stats, tokens=10))
+    html = extract(
+        "page.html", b"<title>Help</title><h1>Contact</h1><img src='none'><p>Phone</p>"
+    )
+    assert html[0]["heading"] == "# Contact" and profile(html)["images"] == 1
+
+
+@pytest.mark.skipif(not ocr_binary(), reason="Requires local Tesseract")
+def test_scanned_pdf():
+    image = Image.new("RGB", (950, 240), "white")
+    ImageDraw.Draw(image).text(
+        (45, 75),
+        "Delivery takes five days.",
+        font=ImageFont.load_default(size=54),
+        fill="black",
+    )
+    source = io.BytesIO()
+    image.save(source, format="PDF", resolution=144)
+    sections = extract("scan.pdf", source.getvalue())
+    assert profile(sections)["ocr"] == 1
+    assert "five days" in sections[0]["text"].lower()
+
+
+def test_pdf_layout():
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    pdf = PdfWriter()
+    pdf.add_metadata({"/Title": "Layout test"})
+    page = pdf.add_blank_page(600, 800)
+    font = DictionaryObject(
+        {
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        }
+    )
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F"): font})}
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(
+        b"BT /F 24 Tf 10 700 Td (Returns) Tj /F 12 Tf 0 -34 Td (Return products within 30 days.) Tj ET"
+    )
+    page[NameObject("/Contents")] = stream
+    buf = io.BytesIO()
+    pdf.write(buf)
+    sections = extract("help.pdf", buf.getvalue())
+    assert sections[0]["metadata"]["title"] == "Layout test"
+    assert sections[0]["heading"] == "# Returns"
+
+
+def test_versioned_experiment():
+    rates.clear()
+    with TestClient(app) as user, TestClient(app) as stranger:
+        p = register(user, "replay@example.org")
+        other = register(stranger, "isolation@example.org")
+
+        def upload(raw):
+            doc = user.post(p + "/upload", files={"file": ("policy.md", raw)}).json()
+            assert tick()
+            return doc
+
+        first = upload(b"# Returns\n" + b"Refunds take ten days. " * 32)
+        config = dict(
+            backend="faiss", metric="euclidean", size=32, overlap=6, transform="expand"
+        )
+        assert user.post(p + "/validate", json={"metric": "invalid"}).status_code == 422
+        assert user.post(p + "/validate", json=config).json()["backend"] == "faiss"
+        assert (
+            stranger.post(other + "/preview/" + first, json=config).status_code == 404
+        )
+        preview = user.post(p + "/preview/" + first, json=config).json()
+        assert preview["chunks"][1]["overlap_end"] > 0
+        assert not [i for i in user.get(p).json() if i["kind"] == "pipeline"]
+        key = user.post(p + "/pipelines", json=dict(name="A", config=config)).json()
+        assert tick()
+        index = user.get(p + "/inspect/" + key).json()
+        assert index["dimensions"] == 384 and index["chunks"] == [
+            dict(c, document=first) for c in preview["chunks"]
+        ]
+        passes = user.post(p + "/query/" + key, json={"query": "Refunds"}).json()[
+            "passes"
+        ]
+        assert len(passes) == 2 and "days" in passes[1]["query"]
+        csv = f"question,relevant,evidence,answerable,split\nHow long do refunds take?,{first},ten days,,dev"
+        files = {"file": ("faq.csv", csv.encode())}
+        assert (
+            stranger.post(other + "/datasets/preview", files=files).status_code == 404
+        )
+        examples = user.post(p + "/datasets/preview", files=files).json()
+        assert examples[0]["answerable"] and examples[0]["relevant"] == [first]
+        assert (
+            user.post(
+                p + "/datasets",
+                json={
+                    "name": "wrong",
+                    "examples": [dict(examples[0], evidence="never appears")],
+                },
+            ).status_code
+            == 422
+        )
+        dataset = user.post(
+            p + "/datasets", json=dict(name="FAQ", examples=examples)
+        ).json()
+        run = user.post(
+            p + "/runs",
+            json=dict(
+                name="Sweep",
+                dataset=dataset,
+                configs=[config, dict(config, metric="cosine")],
+            ),
+        ).json()
+        assert tick() and tick()
+        upload(b"# Returns\nRefunds take twenty days.")
+        assert stranger.post(other + "/runs/" + run + "/replay").status_code == 404
+        replay = user.post(p + "/runs/" + run + "/replay").json()
+        assert tick() and tick()
+        report = user.get(p + "/items/" + replay).json()["data"]
+        assert report["documents"] == [first] and report["sources"][0]["version"] == 1
+        assert len(report["trials"]) == 2
+        assert all("ten days" in t["rows"][0]["answer"] for t in report["trials"])
+        assert user.delete(p + "/items/" + first).is_success
+        assert user.get(p + "/items/" + replay).status_code == 404
+
+
+def test_evidence_grade():
+    from qelvo.metrics import Example, score
+
+    example = Example(question="Where?", relevant=["file"], evidence="London Bridge")
+    result = dict(
+        answer="London [1]",
+        latency_ms=3,
+        context_tokens=10,
+        sources=[
+            dict(document="file", text="other words"),
+            dict(document="file", text="LONDON   bridge"),
+        ],
+    )
+    assert score(result, example, 1)["hit"] == 0
+    assert score(result, example, 2)["mrr"] == 0.5
+    assert score(result, example, 2)["citation_correctness"] == 0

@@ -62,6 +62,27 @@ def deployments(p: Project = Depends(project), db: Session = Depends(session)) -
     ):
         events = list(db.scalars(select(Usage).where(Usage.deployment == dep.id)))
         times = [u.ms for u in events]
+        by_version = []
+        for pid in sorted({e.pipeline for e in events}):
+            group = [e for e in events if e.pipeline == pid]
+            by_version.append(
+                dict(
+                    pipeline=pid,
+                    requests=len(group),
+                    failed=sum(not e.ok for e in group),
+                    p95=float(np.percentile([e.ms for e in group], 95)),
+                    tokens=sum(e.tokens for e in group),
+                )
+            )
+        today = int(time.time() // 86400)
+        days = [
+            dict(
+                day=time.strftime("%d %b", time.gmtime(day * 86400)),
+                requests=sum(int(e.created // 86400) == day for e in events),
+                failed=sum(int(e.created // 86400) == day and not e.ok for e in events),
+            )
+            for day in range(today - 6, today + 1)
+        ]
         result.append(
             dict(
                 id=dep.id,
@@ -75,6 +96,8 @@ def deployments(p: Project = Depends(project), db: Session = Depends(session)) -
                 p50=float(np.percentile(times, 50)) if times else None,
                 p95=float(np.percentile(times, 95)) if times else None,
                 context_tokens=sum(u.tokens for u in events),
+                versions=by_version,
+                daily=days,
             )
         )
     return result
@@ -190,6 +213,7 @@ def export(
             "uv.lock",
             "qelvo/__init__.py",
             "qelvo/engine.py",
+            "qelvo/vectors.py",
             "qelvo/rerank.py",
             "qelvo/parse.py",
             "qelvo/providers.py",

@@ -1,19 +1,24 @@
+import csv
+import io
 import itertools
+import json
 import platform
 import random
 import time
+from copy import deepcopy
 from typing import Literal
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import Field
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from pydantic import Field, ValidationError
 from sqlalchemy.orm import Session
 
 from models import MODELS
 
 from .auth import Name, project, session
 from .db import Entry, Project
-from .metrics import Example, aggregate, score
+from .engine import terms
+from .metrics import Example, aggregate, normalized, score
 from .service import Config, build, corpus, load_index, resource, save
 
 router = APIRouter(prefix="/api/projects/{pid}")
@@ -23,13 +28,56 @@ class Dataset(Name):
     examples: list[Example] = Field(min_length=1, max_length=100)
 
 
+@router.post("/datasets/preview")
+def import_examples(
+    file: UploadFile, p: Project = Depends(project), db: Session = Depends(session)
+) -> list[Example]:
+    data = file.file.read(512001)
+    if len(data) > 512000:
+        raise HTTPException(413, "Dataset imports are limited to 500 KiB")
+    try:
+        raw = data.decode("utf-8-sig")
+        if (file.filename or "").lower().endswith(".csv"):
+            rows: list[dict] = []
+            for record in csv.DictReader(io.StringIO(raw), strict=True):
+                if len(rows) >= 100 or None in record or None in record.values():
+                    raise ValueError
+                row: dict = {k: v for k, v in record.items() if v.strip()}
+                row["relevant"] = [
+                    i.strip() for i in row.get("relevant", "").split("|") if i.strip()
+                ]
+                rows.append(row)
+        else:
+            rows = json.loads(raw)
+        draft = Dataset.model_validate(dict(name="Preview", examples=rows))
+    except (ValueError, RecursionError, csv.Error, ValidationError):
+        raise HTTPException(
+            422, "Use 1–100 rows with a question, valid split and optional labels"
+        ) from None
+    for ex in draft.examples:
+        for eid in ex.relevant:
+            resource(db, p.id, eid, "document")
+    return draft.examples
+
+
 @router.post("/datasets")
 def dataset(
     body: Dataset, p: Project = Depends(project), db: Session = Depends(session)
 ) -> str:
     ids = sorted({eid for ex in body.examples for eid in ex.relevant})
-    for eid in ids:
-        resource(db, p.id, eid, "document")
+    docs = {eid: resource(db, p.id, eid, "document") for eid in ids}
+    if any(d.state != "ready" for d in docs.values()):
+        raise HTTPException(409, "Wait for labeled documents to finish processing")
+    for n, ex in enumerate(body.examples, 1):
+        if normalized(ex.evidence):
+            if len(ex.relevant) != 1 or not any(
+                normalized(ex.evidence) in normalized(s["text"])
+                for s in docs[ex.relevant[0]].data["sections"]
+            ):
+                raise HTTPException(
+                    422,
+                    f"Question {n} needs an exact passage from one selected document",
+                )
     item = save(
         db,
         p.id,
@@ -43,6 +91,7 @@ def dataset(
 
 class Run(Name):
     dataset: str
+    baseline: str | None = None
     configs: list[Config] = Field(min_length=1, max_length=24)
     method: Literal["manual", "random", "autopilot"] = "manual"
     objective: Literal["mrr", "ndcg", "recall", "precision", "answer_f1"] = "mrr"
@@ -58,14 +107,27 @@ def start(
     body: Run, p: Project = Depends(project), db: Session = Depends(session)
 ) -> str:
     data = resource(db, p.id, body.dataset, "dataset")
-    ids = corpus(db, p.id)
+    if body.baseline:
+        baseline = resource(db, p.id, body.baseline, "pipeline")
+        if baseline.state != "ready":
+            raise HTTPException(409, "Wait for the baseline to finish indexing")
+        ids = baseline.data["documents"]
+    else:
+        ids = corpus(db, p.id)
     if set(data.data["documents"]) - set(ids):
-        raise HTTPException(422, "Dataset references an old document version")
+        raise HTTPException(
+            422, "Use a baseline that includes all labeled document versions"
+        )
+    names = {resource(db, p.id, eid, "document").name for eid in ids}
+    if any(c.source and c.source not in names for c in body.configs):
+        raise HTTPException(
+            422, "A source filter refers to a document missing from the baseline"
+        )
     if any(c.provider != "Extractive" for c in body.configs):
         raise HTTPException(422, "Lab runs require local extractive generation")
     dev = [e for e in data.data["examples"] if e["split"] != "test"]
     if not dev or not all(
-        e["expected"].strip() if body.objective == "answer_f1" else e["relevant"]
+        terms(e["expected"]) if body.objective == "answer_f1" else e["relevant"]
         for e in dev
     ):
         raise HTTPException(
@@ -79,6 +141,16 @@ def start(
     total = sum(d["tokens"] for d in stats)
     metadata = dict(
         documents=ids,
+        sources=[
+            dict(
+                id=eid,
+                name=(doc := resource(db, p.id, eid, "document")).name,
+                version=doc.data["version"],
+                sha256=doc.fingerprint,
+            )
+            for eid in ids
+        ],
+        structured=any(d.get("headings") or d.get("tables") for d in stats),
         dataset=data.data["examples"],
         settings=body.model_dump(),
         trials=[],
@@ -94,6 +166,49 @@ def start(
     return item.id
 
 
+@router.post("/runs/{eid}/replay")
+def replay(
+    eid: str, p: Project = Depends(project), db: Session = Depends(session)
+) -> str:
+    """Replay the measured configurations in order against the original snapshot."""
+    original = resource(db, p.id, eid, "run")
+    if original.state != "ready" or not original.data["trials"]:
+        raise HTTPException(409, "Wait for a completed experiment")
+    old = original.data
+    if (
+        old["models"] != {k: list(v) for k, v in MODELS.items()}
+        or old["metric_version"] != 1
+    ):
+        raise HTTPException(409, "The original model or metric revision is unavailable")
+    for doc_id in old["documents"]:
+        resource(db, p.id, doc_id, "document")
+    configs = [Config(**row["config"]).model_dump() for row in old["trials"]]
+    settings = Run.model_validate(
+        {
+            **old["settings"],
+            "method": "manual",
+            "trials": len(configs),
+            "configs": configs,
+        }
+    )
+    metadata = {
+        k: deepcopy(v)
+        for k, v in old.items()
+        if k not in {"held_out", "best", "stop", "trials", "events", "settings"}
+    }
+    metadata.update(
+        replay_of=eid,
+        trials=[],
+        settings=settings.model_dump(),
+        events=["Replaying original documents, questions and trial configurations"],
+        elapsed=0.0,
+        environment=platform.python_version(),
+    )
+    item = save(db, p.id, "run", original.name[:70] + " / replay", metadata, queue=True)
+    db.commit()
+    return item.id
+
+
 def plan(data: dict) -> tuple[Config, str]:
     settings = data["settings"]
     past = data["trials"]
@@ -103,9 +218,20 @@ def plan(data: dict) -> tuple[Config, str]:
         ), "User configuration" if past else "Baseline"
     base = settings["configs"][0]
     sizes = [48, 96, 160] if data["tokens"] < 20000 else [120, 180, 240]
+    strategies = list(
+        dict.fromkeys(
+            [
+                base["chunk"],
+                "structure" if data.get("structured") else "sentence",
+                "recursive",
+                "fixed",
+            ]
+        )
+    )
     grid: list[dict] = [
         dict(
             base,
+            chunk=chunk,
             size=size,
             overlap=overlap,
             k=k,
@@ -113,7 +239,8 @@ def plan(data: dict) -> tuple[Config, str]:
             model=model,
             rerank=rerank,
         )
-        for size, overlap, k, method, model, rerank in itertools.product(
+        for chunk, size, overlap, k, method, model, rerank in itertools.product(
+            strategies,
             sizes,
             [0, 16],
             [1, 3, 5],
@@ -121,10 +248,14 @@ def plan(data: dict) -> tuple[Config, str]:
             ["MiniLM", "BGE"],
             [False, True],
         )
-        if k <= base["candidates"]
+        if k <= base["candidates"] and data["tokens"] / (size - overlap) <= 1500
     ]
     grid = [c for c in grid if all(t["config"] != c for t in past)]
     rng = random.Random(settings["seed"] + len(past))
+    if not grid:
+        raise ValueError(
+            "Search space exceeds the local index limit. Reduce the document set."
+        )
     rng.shuffle(grid)
     if settings["method"] == "random":
         return Config(**grid[0]), "Seeded random search"
@@ -133,14 +264,16 @@ def plan(data: dict) -> tuple[Config, str]:
         choice = min(
             grid,
             key=lambda c: (
+                c["chunk"] != ("structure" if data.get("structured") else "recursive"),
                 c["model"] == past[-1]["config"]["model"],
                 c["retrieval"] == past[-1]["config"]["retrieval"],
                 -c["k"] if misses else c["k"],
             ),
         )
-        return Config(
-            **choice
-        ), f"{misses} missed sources. Compare a different encoder and ranking method."
+        return (
+            Config(**choice),
+            f"{misses} missed sources. Try {choice['chunk']} chunks, {choice['model']} and {choice['retrieval']}.",
+        )
     from sklearn.ensemble import ExtraTreesRegressor
     from sklearn.feature_extraction import DictVectorizer
 

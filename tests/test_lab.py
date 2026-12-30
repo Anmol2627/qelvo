@@ -42,7 +42,12 @@ def test_lab_and_export(tmp_path: Path):
         raw = b"Customers can return a package within ten days."
         doc = a.post(p + "/upload", files={"file": ("test.txt", raw)}).json()
         assert tick()
-        key = a.post(p + "/pipelines", json=dict(name="Baseline", config={})).json()
+        key = a.post(
+            p + "/pipelines",
+            json=dict(
+                name="Baseline", config=dict(backend="faiss", metric="manhattan")
+            ),
+        ).json()
         assert tick()
         question = "How do customers return packages?"
         dataset = a.post(
@@ -105,7 +110,9 @@ def test_lab_and_export(tmp_path: Path):
             a.post(url, json={"query": question}, headers=headers).json()["answer"]
             == out.stdout.strip()
         )
-        assert a.get(p + "/deployments").json()[0]["success"] == 1
+        usage = a.get(p + "/deployments").json()[0]
+        assert usage["success"] == 1 and usage["daily"][-1]["requests"] == 1
+        assert usage["versions"][0]["pipeline"] == key and question not in str(usage)
         assert (
             b.post(q + "/deployments/" + deployment["id"] + "/rotate").status_code
             == 404

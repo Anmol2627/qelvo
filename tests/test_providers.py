@@ -6,6 +6,7 @@ from qelvo import providers
 from qelvo.api import app, rates
 from qelvo.db import Session
 from qelvo.service import entries
+from qelvo.worker import tick
 from tests.test_system import register
 
 
@@ -52,3 +53,45 @@ def test_cross_encoder():
         ["Our warehouse is in London.", "Refunds take up to seven days."],
     )
     assert b > a
+
+
+def test_provider_generation_and_disconnect(monkeypatch: pytest.MonkeyPatch):
+    rates.clear()
+    monkeypatch.setenv("QELVO_KEYS", Fernet.generate_key().decode())
+    requests = []
+
+    def simulate(name, key, body=None):
+        if body is None:
+            return {"data": [{"id": "test-model"}]}
+        requests.append(body)
+        assert "Orders ship in five days" in body["messages"][1]["content"]
+        return {
+            "choices": [{"message": {"content": "Five days [1]"}}],
+            "usage": {"total_tokens": 37},
+        }
+
+    monkeypatch.setattr(providers, "call", simulate)
+    with TestClient(app) as client:
+        p = register(client, "generation@example.org")
+        assert client.post(
+            p + "/connect", json=dict(name="Groq", key="test-only-key", consent=True)
+        ).is_success
+        credential = client.get(p).json()[0]["id"]
+        client.post(
+            p + "/upload", files={"file": ("guide.txt", b"Orders ship in five days.")}
+        )
+        assert tick()
+        pipeline = client.post(
+            p + "/pipelines",
+            json=dict(name="Support", config=dict(provider="Groq", llm="test-model")),
+        ).json()
+        assert tick()
+        url = p + "/query/" + pipeline
+        body = {"query": "When do orders ship?"}
+        result = client.post(url, json=body).json()
+        assert (
+            result["answer"] == "Five days [1]"
+            and result["usage"]["total_tokens"] == 37
+        )
+        assert client.delete(p + "/items/" + credential).is_success
+        assert client.post(url, json=body).status_code == 409 and len(requests) == 1

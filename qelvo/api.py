@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session as DB
 from . import auth, demo, lab, providers, publish
 from .auth import Name, project, session
 from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
+from .engine import split
 from .parse import EXTENSIONS
 from .service import Config, corpus, entries, execute, load_index, resource, save
 
@@ -107,6 +108,8 @@ def summary(e: Entry, detail: bool = False) -> dict:
     data = e.data.copy()
     if e.kind == "provider":
         data.pop("secret", None)
+    if e.kind == "pipeline":
+        data["config"] = Config(**data["config"]).model_dump()
     if e.kind == "document" and not detail:
         data.pop("sections", None)
     if e.kind == "run" and not detail:
@@ -178,9 +181,41 @@ def upload(
     return item.id
 
 
+@routes.post("/validate")
+def validate_config(body: Config, p: Project = Depends(project)) -> Config:
+    return body
+
+
 class Pipeline(Name):
     config: Config
-    documents: list[str] | None = Field(None, max_length=20)
+    documents: list[str] | None = Field(None, min_length=1, max_length=20)
+
+
+@routes.post("/preview/{eid}")
+def preview(
+    eid: str, body: Config, p: Project = Depends(project), db: DB = Depends(session)
+) -> dict:
+    """Bound the work even for semantic splitting. Never write or call a provider."""
+    doc = resource(db, p.id, eid, "document")
+    if doc.state != "ready":
+        raise HTTPException(409, "Document not ready")
+    parts = doc.data["sections"]
+    sample = []
+    remaining = 6000
+    for section in parts[:64]:
+        sample.append(dict(section, text=section["text"][:remaining]))
+        remaining -= len(sample[-1]["text"])
+        if not remaining:
+            break
+    try:
+        chunks = split(sample, body)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return dict(
+        chunks=chunks,
+        truncated=len(parts) > len(sample)
+        or len(sample[-1]["text"]) < len(parts[len(sample) - 1]["text"]),
+    )
 
 
 @routes.post("/pipelines")
@@ -188,9 +223,18 @@ def pipeline(
     body: Pipeline, p: Project = Depends(project), db: DB = Depends(session)
 ) -> str:
     ids = body.documents or corpus(db, p.id)
+    if len(set(ids)) != len(ids):
+        raise HTTPException(422, "Choose each version once")
+    names: set[str] = set()
     for eid in ids:
-        if resource(db, p.id, eid, "document").state != "ready":
+        doc = resource(db, p.id, eid, "document")
+        if doc.name in names:
+            raise HTTPException(422, "Choose only one version per file")
+        names.add(doc.name)
+        if doc.state != "ready":
             raise HTTPException(409, "Document not ready")
+    if body.config.source and body.config.source not in names:
+        raise HTTPException(422, "The source filter must match a selected document")
     version = 1 + max(
         [
             e.data["version"]
@@ -237,7 +281,14 @@ def inspect(eid: str, p: Project = Depends(project), db: DB = Depends(session)) 
         _, _, basis = np.linalg.svd(centered, full_matrices=False)
         projected = centered @ basis[:2].T
     points = projected.tolist() if len(index.chunks) > 1 else [[0, 0]]
-    return dict(points=points, **item.data)
+    lengths = np.linalg.norm(index.vectors, axis=1)
+    return dict(
+        points=points,
+        dimensions=index.vectors.shape[1],
+        vector_bytes=index.vectors.nbytes,
+        norm_range=[float(lengths.min()), float(lengths.max())],
+        **item.data,
+    )
 
 
 @routes.post("/retry/{eid}")

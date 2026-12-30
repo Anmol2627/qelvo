@@ -29,6 +29,7 @@ jobs:
       - run: uv run python -m qelvo.db && uv run python -m qelvo.db
         env:
           DATABASE_URL: postgresql+psycopg://postgres:local-ci-only@localhost:5432/postgres
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: uv run python models.py && uv run pytest -q
       - run: npm ci && npm run lint && npm run build
       - run: npx playwright install --with-deps chromium && npm test

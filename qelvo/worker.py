@@ -79,10 +79,14 @@ def tick() -> bool:
 
 if __name__ == "__main__":
     migrate()
+    delay = 0.75
     while True:
         try:
             if not tick():
-                time.sleep(0.75)
+                time.sleep(delay)
+                delay = min(5.0, delay * 1.5)
+            else:
+                delay = 0.75
         except Exception as exc:
             logging.error("Worker transaction failed: %s", type(exc).__name__)
             time.sleep(2)

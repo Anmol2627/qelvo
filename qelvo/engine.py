@@ -13,9 +13,13 @@ from tokenizers import Tokenizer
 
 from models import MODELS, ROOT
 
+from .vectors import Backend, Metric, VectorSearch, searcher
+
 
 class Config(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
+    )
     schema_version: Literal[1] = 1
     chunk: Literal[
         "fixed", "sentence", "recursive", "structure", "semantic", "parent-child"
@@ -24,6 +28,8 @@ class Config(BaseModel):
     overlap: int = Field(16, ge=0)
     semantic: float = Field(0.5, ge=-1, le=1)
     model: Literal["MiniLM", "BGE"] = "MiniLM"
+    backend: Backend = "numpy"
+    metric: Metric = "cosine"
     retrieval: Literal["dense", "BM25", "hybrid", "RRF", "MMR"] = "hybrid"
     k: int = Field(3, ge=1, le=20)
     candidates: int = Field(20, ge=1, le=100)
@@ -36,7 +42,7 @@ class Config(BaseModel):
     mode: Literal["standard", "advanced", "adaptive", "corrective", "agentic"] = (
         "standard"
     )
-    transform: Literal["none", "rewrite", "multi", "decompose"] = "none"
+    transform: Literal["none", "rewrite", "multi", "decompose", "expand"] = "none"
     provider: Literal["Extractive", "Gemini", "Groq", "OpenRouter"] = "Extractive"
     llm: str = Field("", max_length=160)
     temperature: float = Field(0, ge=0, le=2)
@@ -115,6 +121,7 @@ def embed(texts: list[str], model: str, query: bool = False) -> np.ndarray:
 def split(sections: list[dict], cfg: Config) -> list[dict]:
     chunks: list[dict] = []
     for section in sections:
+        section = {key: value for key, value in section.items() if key != "metadata"}
         text = section["text"]
         offsets = tokenizer(cfg.model).encode(text, add_special_tokens=False).offsets
         bounds = [m.end() for m in re.finditer(r"(?<=[.!?])\s+|\n+", text)]
@@ -211,6 +218,7 @@ class Index:
         if vectors.shape != (len(chunks), 384):
             raise ValueError("Index mismatch")
         self.chunks, self.vectors, self.model = chunks, vectors, model
+        self.searches: dict[tuple[Backend, Metric], VectorSearch] = {}
         self.counts = [Counter(words(c["text"])) for c in chunks]
         self.df = Counter(w for row in self.counts for w in row)
         self.lengths = np.array([row.total() for row in self.counts])
@@ -255,15 +263,22 @@ class Index:
             queries += re.split(r"\band\b|[?;]", q, flags=re.IGNORECASE)
         queries = list(dict.fromkeys(x.strip() for x in queries if x.strip()))[:4]
         scores = np.full(len(self.chunks), -np.inf)
-        passes = []
+        passes: list[dict] = []
+        key = (cfg.backend, cfg.metric)
+        if key not in self.searches:
+            self.searches[key] = searcher(self.vectors, *key)
         for query in queries:
-            dense = self.vectors @ embed([query], cfg.model, True)[0]
+            vector = embed([query], cfg.model, True)[0]
+            dense = self.searches[key].scores(vector)
             sparse = self.bm25(query)
             best = int(dense.argmax())
             if (
                 cfg.mode == "corrective"
                 and len(queries) == 1
-                and (dense[best] < 0.5 or not terms(q) & set(self.counts[best]))
+                and (
+                    self.vectors[best] @ vector < 0.5
+                    or not terms(q) & set(self.counts[best])
+                )
             ):
                 queries.append(clean or q)
                 strategy = "hybrid"
@@ -281,6 +296,27 @@ class Index:
                 + (1 - cfg.alpha) * sparse / max(1e-6, float(sparse.max())),
                 "RRF": 1 / (60 + rank(dense)) + (sparse > 0) / (60 + rank(sparse)),
             }[strategy]
+            if cfg.transform == "expand" and not passes:
+                # Local pseudo-relevance feedback, constrained by the chosen source.
+                leaders = [
+                    int(i)
+                    for i in np.argsort(-values)
+                    if values[i] > cfg.threshold
+                    and (not cfg.source or self.chunks[i]["name"] == cfg.source)
+                ][:3]
+                weights: Counter[str] = Counter()
+                excluded = terms(q)
+                for position, idx in enumerate(leaders, 1):
+                    for term in terms(self.chunks[idx]["text"]) - excluded:
+                        if 4 <= len(term) <= 30 and term.isalpha():
+                            weights[term] += (
+                                self.counts[idx][term]
+                                * (len(self.chunks) + 1)
+                                // (position * self.df[term])
+                            )
+                additions = sorted(weights, key=lambda term: (-weights[term], term))[:3]
+                if additions:
+                    queries.append(q + " " + " ".join(additions))
             passes.append(
                 {"query": query, "strategy": strategy, "best": float(values.max())}
             )
@@ -374,5 +410,7 @@ class Index:
             "latency_ms": (time.perf_counter() - t) * 1000,
             "cost": None,
             "model": cfg.model,
+            "backend": cfg.backend,
+            "metric": cfg.metric,
             "revision": MODELS[cfg.model][1],
         }
