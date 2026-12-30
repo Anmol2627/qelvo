@@ -2,10 +2,36 @@
 
 Use the left sidebar to change projects or open a section. Collapse the sidebar for a wider canvas. On smaller screens, open the menu beside the project name.
 
+## Edit and test a draft
+
+Choose **Studio → Open canvas** to open the [visual editor](screens/canvas.png). Select Documents to choose file versions. The upper path splits and embeds the documents. The question enters Retrieval on the lower path, where it meets the index. Select a stage to change its settings. Drag the background to pan, drag individual nodes to reposition them, or reset the view with the fit control. Connections reflect the engine's execution order.
+
+Type a question and choose **Test draft**. Qelvo builds a temporary index and shows the answer, source text, scores and timings. This preview runs local extraction on up to 12,000 tokens, even when the saved pipeline would use a connected provider. No provider is called. Changing the question, source selection or configuration hides stale results. Choose **Done** to keep editing the same draft in Studio. Use **Save & index** for larger inputs, persistent versions and provider-backed queries in Playground.
+
+The sun and moon buttons switch the default dark theme and the light theme. Qelvo stores the choice in this browser.
+
+## See the embeddings
+
+In Studio choose **Save & index**, wait for a ready version, then choose **Versions → Inspect chunks**. Select a dot on the PCA projection or choose a chunk by number. The chart uses the first two principal components and reports the fraction of variation they capture. A single chunk has no spread to plot. Two-dimensional distances can be misleading, especially when the projection captures little of the variation.
+
+The [vector inspector](screens/vectors.png) displays all 384 stored values for a chunk. Move the slider, hover or tap to read a dimension. Blue indicates negative values and orange indicates positive values. Each row continues from the preceding row. The colors share a scale across the pair. The position of a cell in the grid does not indicate a topic or spatial relationship.
+
+With multiple chunks, the inspector starts with the nearest other chunk by cosine similarity. Choose a different chunk to compare text, cosine similarity and Euclidean distance in the original embedding space. These values describe the vectors independently of any retrieval filters, keyword scores or reranking.
+
+## Explore one file with Autopilot
+
+After ingestion, [Document overview](screens/overview.png) in Knowledge shows topics, key excerpts with page references, and extraction statistics. Qelvo selects sentences locally using word frequency and section coverage. For formats without printed pages, page numbers refer to parser output. Use **Inspect** to check the full text.
+
+Choose **Find a pipeline** to run a local experiment on the selected file version. Qelvo builds up to six searches from headings or keywords and checks for a specific passage in each set of results. The worker tries a MiniLM hybrid baseline, compares BGE dense search, adjusts splitting and retrieval based on misses, then uses a small Extra Trees model fitted to the measured trials to suggest a fourth configuration. The worker checks a 180-second budget after each trial. No provider key is needed.
+
+The winner has the highest mean reciprocal rank (MRR) among configurations within the latency budget. When scores tie, Qelvo favors lower P95 latency. A short document can fit entirely into one chunk and give every configuration the same score. Synthetic queries can overlap heavily with the passage wording. Treat this as a starting point and test with independent questions in Lab.
+
+Open **Why this result?** for decisions and target passages. **Review in Studio** pins the file version and loads the selected configuration into the editor. **Save & index** creates a pipeline version. Publication is a separate action.
+
 ## From document to trial
 
 1. Add documents under Knowledge and inspect the extracted sections. Check OCR text against the original. Document metadata is available on new uploads. PDF heading detection uses font size and table detection uses repeated column gaps. These are estimates. DOCX paragraphs and tables retain reading order. Image counts do not imply visual understanding.
-2. In Studio, open Sources to pin a specific version of each file or keep the latest ready versions. Open **Suggested settings** to see a rule-based starting point. Structure and token count drive the suggestion. Use **Preview chunks** to see the first 6,000 characters or 64 sections, whichever comes first. Select bars to check the actual overlap.
+2. In Studio, open Sources to pin a specific version of each file or keep the latest ready versions. **Suggested settings** uses completed Autopilot measurements for a matching single file. Otherwise it uses structure and token count. Use **Preview chunks** to see the first 6,000 characters or 64 sections, whichever comes first. Select bars to check the actual overlap.
 3. Click each stage to configure it. Drag desktop cards to rearrange the view and use the controls to zoom or reset. The engine uses a fixed execution order. The JSON editor and file importer use server-side configuration validation. Apply changes before leaving the editor. Saving creates a new version. Do not include credentials in JSON.
 4. Run a query in Playground. Compare up to four saved versions. Expand **Compare settings** to check parameter differences and which document versions each pipeline searched. Open **Retrieval trace** to see search passes, rank changes, included chunks and timing. Only select a connected external model if you agree to send it the question and retrieved context. Use **Review in Lab** to turn the question into an evaluation example. Verify its preselected source.
 5. Save labeled questions in Lab. Select **Sweep** and one setting to compare against your baseline. Use **Manual** to evaluate multiple configurations on the first selected version's source files. **Autopilot** and **Random** use trial and time limits. All Lab methods run extractive answers locally, even for configurations copied from provider-backed pipelines.

@@ -99,9 +99,9 @@ export function Stack() {
       </title>
       <defs>
         {[
-          ["silver", "#c1c1bf", "#fbfaf7", "#a6a7a6", "#eeefee"],
+          ["silver", "#313138", "#777789", "#1b1d24", "#41434c"],
           ["orange", "#fa4106", "#ff9a58", "#ff4504", "#c62d00"],
-          ["dark", "#252624", "#555653", "#161713", "#383836"],
+          ["dark", "#140f14", "#514147", "#17151b", "#292328"],
           ["hot", "#ffb887", "#ff691d", "#ff4c00", "#ff7836"],
         ].map(([id, ...cols]) => (
           <linearGradient
@@ -122,7 +122,7 @@ export function Stack() {
           patternUnits="userSpaceOnUse"
           patternTransform="scale(1 .52) rotate(45)"
         >
-          <circle cx="2" cy="2" r="1.2" fill="#aaa" />
+          <circle cx="2" cy="2" r="1.24" fill="#ffa17c" />
         </pattern>
         <pattern
           id="grid"
@@ -131,13 +131,19 @@ export function Stack() {
           patternUnits="userSpaceOnUse"
           patternTransform="scale(1 .52) rotate(45)"
         >
-          <path d="M0 28V0H28" stroke="#c8c7c2" fill="none" />
+          <path d="M0 28V0H28" stroke="#646471" fill="none" />
         </pattern>
         <filter id="shadow" x="-50%" width="200%" y="-100%" height="300%">
           <feGaussianBlur stdDeviation="14" />
         </filter>
       </defs>
-      <g stroke="#bbb9b2" strokeWidth=".8" strokeDasharray="4 5" fill="none">
+      <g
+        stroke="#ada9a2"
+        opacity=".48"
+        strokeWidth=".8"
+        strokeDasharray="4 5"
+        fill="none"
+      >
         <path d="M300 444V15M121 350V86M479 350V86M41 281L300 417L558 281M45 183L300 50L554 183" />
       </g>
       <ellipse
@@ -145,12 +151,12 @@ export function Stack() {
         cy="358"
         rx="156"
         ry="58"
-        fill="#473621"
+        fill="#fe5020"
         opacity=".2"
         filter="url(#shadow)"
       />
       <g className="plate" style={depth(-1)}>
-        {slab(294, "#f7f7f4", "url(#silver)", "#bcbdb9", "url(#grid)")}
+        {slab(294, "#24252e", "url(#silver)", "#7b7b8a", "url(#grid)")}
       </g>
       <ellipse
         cx="300"
@@ -160,7 +166,7 @@ export function Stack() {
         opacity=".28"
         filter="url(#shadow)"
       />
-      {slab(207, "#343532", "url(#dark)", "#10110f", "url(#micro)")}
+      {slab(207, "#201b20", "url(#dark)", "#855040", "url(#micro)")}
       <g
         className="signal-line"
         fill="none"
@@ -240,7 +246,7 @@ export function Stack() {
           )}
           key={title}
         >
-          <path d={`M${x} ${y}L${a} ${b}v-11`} stroke="#797974" fill="none" />
+          <path d={`M${x} ${y}L${a} ${b}v-11`} stroke="#bbb2ad" fill="none" />
           <circle cx={x} cy={y} r="4" fill="#ff5617" stroke="white" />
           <rect
             x={+a - 49}
@@ -248,8 +254,8 @@ export function Stack() {
             width="98"
             height="26"
             rx="4"
-            fill="#fff"
-            stroke="#dfded9"
+            fill="#15161b"
+            stroke="#4b4543"
           />
           <text
             textAnchor="middle"
@@ -257,6 +263,7 @@ export function Stack() {
             y={+b - 19}
             fontFamily="IBM Plex Mono"
             fontSize="12"
+            fill="#fff2e7"
           >
             {title}
           </text>

@@ -1,5 +1,17 @@
 # Verification ledger
 
+## Local checks · 2026-12-30 · Document studies, canvas and vectors
+
+- Python 3.12.10 and Node 22.19.0. All 18 pytest tests and six Chromium tests passed against isolated SQLite databases. Ruff lint and formatting, mypy, npm lint and the production build passed.
+- Tested upload excerpts, project isolation, duplicate study requests, four measured local configurations, cleanup and promotion to an unsaved Studio draft. On the short sample guide all four trials found the required passages at rank one. P95 latency decided the recommendation. This is a synthetic check with three queries.
+- Checked dark and light themes at 390 and 1440 pixels and confirmed the selection survived reload. Corrected a mobile layout issue where the compact diagram collapsed. The browser test now checks the height and number of cards. Checked zoom, reset, a Top K change and a local cited answer in the [expanded editor](screens/canvas.png). Verified the [light editor](screens/canvas-light.png) and closing it with Escape.
+- Checked single-chunk inspection and a [two-vector comparison](screens/vectors.png) including selection of dimension 384 by keyboard. Verified cosine similarity against the stored values, invalid comparison indices and cross-project denial. Preview queries run in memory. Tests covered document access checks and no newly saved pipeline after preview.
+- Restarted the local API and worker. Confirmed the recommendation, draft query and vector endpoints in OpenAPI. The homepage, current scripts and stylesheet returned HTTP 200 on localhost port 8000.
+
+## Hosted checks · 2026-12-30 · Document studies, canvas and vectors
+
+No hosted account, hosted document study, external generation or deployment checks in this pass. Public deployment remains deferred.
+
 ## Local checks · 2026-12-30
 
 ### Navigation, pipeline comparison and downloads

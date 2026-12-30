@@ -20,7 +20,7 @@ import {
   BookOpen,
   Folder,
 } from "lucide-react";
-import { Brand } from "./main";
+import { Brand, ThemeToggle } from "./main";
 import { api, settings } from "./client";
 import { projectContext, type Item, type Example } from "./project";
 import { Studio, Knowledge, Playground } from "./Studio";
@@ -230,6 +230,8 @@ export function ProjectView({
         remove,
         space,
         refresh,
+        error,
+        note,
       }}
     >
       <div className={collapsed ? "shell compact" : "shell"}>
@@ -282,6 +284,7 @@ export function ProjectView({
                   pipes.length +
                   " indexed"}
             </small>
+            <ThemeToggle />
           </header>
           <main className="work">
             {errorMessage && <p role="alert">{errorMessage}</p>}

@@ -76,15 +76,17 @@
   margin: 10px 0;
 }
 .canvasbox {
-  background: radial-gradient(#dedbd4 0.8px, transparent 1px) 0 0/14px 14px
-    #faf9f6;
-  border: 1px solid #e3dfd8;
+  background:
+    radial-gradient(#383b45 0.8px, transparent 1px) 0 0/16px 16px,
+    radial-gradient(ellipse at 40% 50%, #2a2c422e, transparent),
+    #0a0b0e;
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: auto;
   padding: 0 18px;
 }
 .canvas {
-  height: 182px;
+  height: 282px;
   position: relative;
   isolation: isolate;
 }
@@ -95,33 +97,68 @@
   height: 100%;
   pointer-events: none;
 }
-.canvas .stage {
+.work .canvas .stage {
+  --tone: #ff945f;
   position: absolute;
   transform: translate(-50%, -50%);
-  border: 1px solid #d9d6ce;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, #20222a);
   display: grid;
   gap: 5px;
   justify-content: stretch;
   align-content: center;
   text-align: left;
   width: 20%;
-  height: 100px;
-  padding: 12px 14px;
-  background: white;
-  box-shadow: 0 3px 7px #44331f0a;
+  height: 144px;
+  padding: 10px clamp(8px, 1cqw, 16px);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--tone) 16%, #14151a),
+    #16181e 90%
+  );
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 8px 15px #0005;
   cursor: grab;
   touch-action: none;
   user-select: none;
   border-radius: 11px;
 }
-.stage:active {
+.work .canvas .stage:nth-of-type(2) {
+  --tone: #a48cff;
+}
+.work .canvas .stage:nth-of-type(3) {
+  --tone: #62beff;
+}
+.work .canvas .stage:nth-of-type(4) {
+  --tone: #61dfb9;
+}
+.stageGlyph {
+  color: var(--tone);
+  margin: 5px auto 8px;
+  width: 100%;
+  height: 34px;
+}
+.work .canvas .stage span,
+.work .canvas .stage em {
+  color: var(--tone);
+}
+.work .canvas .stage small {
+  color: #c3c7d0;
+  font-size: clamp(10px, 1.04cqw, 12px);
+}
+.work .canvas .stage strong {
+  color: #fff;
+  line-height: 1.25;
+}
+.work .canvas .stage:active {
   cursor: grabbing;
 }
-.stage[aria-pressed="true"] {
-  border-color: #f25821;
+.work .canvas .stage:hover,
+.work .canvas .stage[aria-pressed="true"] {
+  border-color: var(--tone);
   box-shadow:
-    0 0 0 3px #ff571c16,
-    0 3px 8px #dd480b0d;
+    0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent),
+    0 5px 32px color-mix(in srgb, var(--tone) 14%, transparent);
   z-index: 1;
 }
 .stage:not(:last-child):after,
@@ -132,8 +169,8 @@
   right: -5px;
   width: 7px;
   height: 7px;
-  border: 1px solid #b1aea8;
-  background: white;
+  border: 1px solid var(--tone);
+  background: #15161c;
   border-radius: 50%;
 }
 .stage:not(:first-of-type):before {
@@ -142,8 +179,37 @@
 }
 .stage[aria-pressed="true"]:after,
 .stage[aria-pressed="true"]:before {
-  border-color: #fc5819;
-  background: #ff6b2d;
+  background: var(--tone);
+}
+.canvas > svg g path:first-child {
+  stroke-dasharray: 5 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .canvas > svg g path:first-child {
+    animation: flow 2s linear infinite;
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.work .mapFrame .canvasTools {
+  margin: 8px 0;
+}
+@media (max-width: 900px) {
+  .work .canvas .stage {
+    height: 129px;
+    cursor: pointer;
+    touch-action: auto;
+  }
+  .stageGlyph {
+    height: 26px;
+    margin: 3px auto;
+  }
+  .work .mapFrame .canvasTools {
+    display: none;
+  }
 }
 .stage span {
   display: flex;
@@ -416,7 +482,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .canvas .stage {
+  .work .canvas .stage {
     position: relative;
     transform: none;
     top: auto !important;

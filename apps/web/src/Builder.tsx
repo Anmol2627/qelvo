@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   Boxes,
   Code2,
@@ -6,6 +6,7 @@ import {
   Files,
   Focus,
   Layers3,
+  Maximize2,
   Minus,
   Plus,
   ScanSearch,
@@ -15,6 +16,7 @@ import {
 import { api, type Hit } from "./client";
 import { useProject, type Item, title } from "./project";
 import "./builder.css";
+import { FlowEditor } from "./FlowEditor";
 
 export function activeDocs(docs: Item[], selection: string[] | null) {
   const ready = docs.filter((d) => d.state === "ready");
@@ -32,7 +34,22 @@ export function Sources({
   selected: Item[];
   locked: boolean;
 }) {
-  const { docs, selection, selectDocs, tab, config, setConfig } = useProject();
+  const { docs, items, selection, selectDocs, tab, config, setConfig } =
+    useProject();
+  const study =
+    selected.length === 1
+      ? items.find(
+          (row) =>
+            row.kind === "run" &&
+            row.data.recommendation === selected[0].id &&
+            row.state === "ready" &&
+            row.data.best != null,
+        )
+      : undefined;
+  const measured =
+    study && study.data.best != null
+      ? study.data.trials[study.data.best]
+      : undefined;
   const profiles = selected.map((d) => d.data.profile);
   const tokens = profiles.reduce((n, p) => n + Number(p.tokens), 0);
   const structured = profiles.some(
@@ -99,39 +116,141 @@ export function Sources({
             <Sparkles size={16} />
             Suggested settings
           </summary>
-          <p>
-            {structured
-              ? "Headings or tables detected. Keep related lines together with structure-aware splitting."
-              : "For continuous prose, try recursive splitting to preserve paragraphs and sentences."}{" "}
-            {long
-              ? "Use longer chunks to limit index size and test BGE for passage retrieval."
-              : "Start with MiniLM for a compact baseline and compare it with BGE in Lab."}
-          </p>
-          <p>
-            <strong>
-              {chunk} · {size} tokens · {overlap} overlap · {model}
-            </strong>
-          </p>
-          <small>
-            Starting values based on text structure and length. Validate them
-            with labeled questions.
-          </small>
-          <button
-            onClick={() =>
-              setConfig({ ...config, chunk, size, overlap, model })
-            }
-          >
-            Apply suggestion
-          </button>
+          {measured ? (
+            <>
+              <p>
+                <strong>
+                  Autopilot · {measured.metrics.mrr.toFixed(3)} MRR
+                </strong>{" "}
+                on synthetic searches from {title(selected[0])}.
+              </p>
+              <p>
+                {measured.config.chunk} · {measured.config.size} tokens ·{" "}
+                {measured.config.model} · {measured.config.retrieval} · Top{" "}
+                {measured.config.k}
+              </p>
+              <small>
+                Load the winning configuration into this draft. Validate with
+                your own questions before publishing.
+              </small>
+              <button
+                onClick={() => {
+                  selectDocs([selected[0].id]);
+                  setConfig(measured.config);
+                }}
+              >
+                Apply suggestion
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                {structured
+                  ? "Headings or tables detected. Keep related lines together with structure-aware splitting."
+                  : "For continuous prose, try recursive splitting to preserve paragraphs and sentences."}{" "}
+                {long
+                  ? "Use longer chunks to limit index size and test BGE for passage retrieval."
+                  : "Start with MiniLM for a compact baseline and compare it with BGE in Lab."}
+              </p>
+              <p>
+                <strong>
+                  {chunk} · {size} tokens · {overlap} overlap · {model}
+                </strong>
+              </p>
+              <small>
+                Starting values based on text structure and length. Validate
+                them with labeled questions.
+              </small>
+              <button
+                onClick={() =>
+                  setConfig({ ...config, chunk, size, overlap, model })
+                }
+              >
+                Apply suggestion
+              </button>{" "}
+              <button onClick={() => tab("Knowledge")}>
+                Test a document with Autopilot
+              </button>
+            </>
+          )}
         </details>
       )}
     </div>
   );
 }
 
-const layout = [10, 36.66, 63.33, 90].map((x) => ({ x, y: 50 }));
+const layout = [10, 36.66, 63.33, 90].map((x, i) => ({
+  x,
+  y: i % 2 ? 39 : 61,
+}));
 const stages = ["Chunking", "Embedding", "Retrieval", "Generation"];
 const icons = [Columns3, Boxes, ScanSearch, Layers3];
+
+export function StageGlyph({ index }: { index: number }) {
+  return (
+    <svg
+      viewBox="0 0 128 36"
+      aria-hidden="true"
+      className="stageGlyph"
+      fill="currentColor"
+    >
+      {index === 0 &&
+        [0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${i * 44} 2)`}>
+            <rect
+              width="38"
+              height="32"
+              rx="4"
+              opacity=".15"
+              stroke="currentColor"
+            />
+            {[0, 1, 2, 3].map((j) => (
+              <rect
+                key={j}
+                x="5"
+                y={6 + j * 6}
+                width={[26, 18, 25, 13][(i + j) % 4]}
+                height="2.6"
+                rx="1"
+                opacity={1 - j * 0.15}
+              />
+            ))}
+          </g>
+        ))}
+      {index === 1 &&
+        Array.from({ length: 16 }, (_, i) =>
+          Array.from({ length: 5 }, (_, j) => (
+            <circle
+              key={i * 5 + j}
+              cx={4 + i * 8}
+              cy={4 + j * 7}
+              r={0.9 + Math.cos(i * 0.6 + j * 1.1) ** 2 * 1.7}
+              opacity={0.22 + Math.sin(i * 0.65 - j * 0.6) ** 2 * 0.78}
+            />
+          )),
+        )}
+      {index === 2 &&
+        [120, 86, 59, 34].map((w, i) => (
+          <g key={i} transform={`translate(0 ${3 + i * 9})`}>
+            <rect width="128" height="4" rx="2" opacity=".12" />
+            <rect width={w} height="4" rx="2" opacity={1 - i * 0.19} />
+          </g>
+        ))}
+      {index === 3 && (
+        <g>
+          <path
+            d="M3 5H124 M3 17H98 M3 29H67"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity=".68"
+          />
+          <rect x="73" y="23" width="7" height="12" rx="1" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 function Canvas({
   stage,
@@ -160,7 +279,7 @@ function Canvas({
     c.llm || "Local · cited",
   ];
   return (
-    <>
+    <div className="mapFrame">
       <div className="canvasbox">
         <div
           className="canvas"
@@ -214,7 +333,7 @@ function Canvas({
                       y * 1.8
                     }
                     stroke={
-                      i === stage || i + 1 === stage ? "#f67138" : "#afafaa"
+                      i === stage || i + 1 === stage ? "#ff955f" : "#818da5"
                     }
                     strokeWidth="1.6"
                     vectorEffect="non-scaling-stroke"
@@ -234,7 +353,7 @@ function Canvas({
                     }
                     fill="none"
                     stroke={
-                      i === stage || i + 1 === stage ? "#e75212" : "#868680"
+                      i === stage || i + 1 === stage ? "#ff955f" : "#a1b4ce"
                     }
                     strokeWidth="1.7"
                     strokeLinecap="round"
@@ -276,6 +395,7 @@ function Canvas({
                   <Icon size={15} /> {stages[i]}
                   <em aria-hidden="true">0{i + 1}</em>
                 </span>
+                <StageGlyph index={i} />
                 <strong>{values[i]}</strong>
                 <small>{captions[i]}</small>
               </button>
@@ -311,11 +431,12 @@ function Canvas({
           <Focus size={15} />
         </button>
       </div>
-    </>
+    </div>
   );
 }
 
 export function Builder({
+  children,
   stage,
   select,
   code,
@@ -327,17 +448,42 @@ export function Builder({
   code: string | null;
   edit: (s: string | null) => void;
   validate: (s: string) => Promise<void>;
+  children: ReactNode;
 }) {
-  const { config, act, busy } = useProject();
+  const { config, act, busy, docs, selection } = useProject();
+  const [expanded, expand] = useState(false);
+  const selected = activeDocs(docs, selection);
   const original = JSON.stringify(config, null, 2);
   function discard() {
     if (code === original || confirm("Discard unapplied edits?")) edit(null);
   }
+  if (expanded)
+    return (
+      <FlowEditor
+        stage={stage}
+        select={select}
+        close={() => expand(false)}
+        selected={selected}
+      >
+        {children}
+      </FlowEditor>
+    );
   return (
     <>
+      <Sources selected={selected} locked={code !== null} />
       <div className="row builderbar">
         <h3>Pipeline editor</h3>
         <span className="spacer" />
+        {code === null && (
+          <button
+            className="openFlow"
+            aria-label="Expand canvas"
+            onClick={() => expand(true)}
+          >
+            <Maximize2 size={15} />
+            Open canvas
+          </button>
+        )}
         <div className="switch">
           <button
             aria-pressed={code === null}
@@ -360,7 +506,10 @@ export function Builder({
         </div>
       </div>
       {code === null ? (
-        <Canvas stage={stage} select={select} />
+        <>
+          <Canvas stage={stage} select={select} />
+          {children}
+        </>
       ) : (
         <>
           <label>

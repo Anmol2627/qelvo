@@ -57,6 +57,25 @@ for (const width of [1440, 390]) {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: "docs/screens/home-" + width + ".png" });
+    await page.getByRole("button", { name: "Switch to light theme" }).click();
+    await page.reload();
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(251, 250, 247)",
+    );
+    await expect(
+      page.getByRole("button", { name: "Switch to dark theme" }),
+    ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: ".data/day-" + width + ".png" });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await page.getByRole("button", { name: "Switch to dark theme" }).click();
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      "rgb(9, 10, 12)",
+    );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);

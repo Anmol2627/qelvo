@@ -1,6 +1,6 @@
 # Qelvo
 
-**Engineer better retrieval.** Build and evaluate retrieval pipelines on your documents, inspect the evidence behind each answer and export a version as a standalone Python service.
+**Build better retrieval.** Compare pipelines on your documents, inspect the evidence behind each answer and export a version as a Python script, Jupyter notebook or FastAPI service.
 
 ![Qelvo landing page with interactive retrieval stack](docs/screens/home-1440.png)
 
@@ -22,6 +22,10 @@ Start `uv run python -m qelvo.worker` in a second terminal. On Windows, after in
 For Docker, copy `.env.example` to `.env` only on a new checkout, then use `docker compose up --build` instead of the two native processes. Preserve the data volume between restarts. See [configuration and deployment](docs/deployment.md).
 
 ## First experiment
+
+Open **Studio → Open canvas** to [edit the full pipeline](docs/screens/canvas.png) and test an unsaved configuration with a local, cited answer. The sun and moon buttons switch between the default dark theme and [light theme](docs/screens/canvas-light.png). After indexing, **Versions → Inspect chunks** opens the [vector inspector](docs/experiments.md#see-the-embeddings).
+
+For an automatic starting point, upload a document under **Knowledge**. Review the [key excerpts](docs/screens/overview.png), then choose **Find a pipeline**. [Autopilot](docs/experiments.md#explore-one-file-with-autopilot) compares up to four configurations locally. Check the recommendation against your own questions before relying on it.
 
 1. Select **Explore demo** to search the six sample documents. Hover over the orange tiles, then click, tap or press Enter to separate the layers.
 2. Register, name a workspace and create a project. Under **Knowledge**, add a sample or upload a PDF, DOCX, Markdown, text, CSV, HTML or JSON file. Inspect the extraction.

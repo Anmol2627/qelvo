@@ -14,6 +14,8 @@ import {
   X,
   Activity,
   SlidersHorizontal,
+  Sun,
+  Moon,
   Layers3,
   Code2,
 } from "lucide-react";
@@ -25,6 +27,35 @@ import "./style.css";
 import { api, settings, supa, type Result } from "./client";
 import { Stack } from "./Stack";
 import Workspace from "./Workspace";
+import { Landscape } from "./Landscape";
+import "./night.css";
+import "./light.css";
+export function ThemeToggle() {
+  const [light, setLight] = useState(
+    document.documentElement.dataset.theme === "light",
+  );
+  const label = light ? "Switch to dark theme" : "Switch to light theme";
+  return (
+    <button
+      type="button"
+      className="themeButton"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        const value = light ? "dark" : "light";
+        document.documentElement.dataset.theme = value;
+        setLight(!light);
+        try {
+          localStorage.setItem("qelvo.theme", value);
+        } catch {
+          /* Session-only theme when storage is blocked. */
+        }
+      }}
+    >
+      {light ? <Moon size={17} /> : <Sun size={17} />}
+    </button>
+  );
+}
 export function Brand() {
   return (
     <a className="brand" href="#home" aria-label="Qelvo home">
@@ -214,7 +245,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
         <div className="wrap row">
           <Brand />
           <nav className={open ? "open" : ""} onClick={() => O(false)}>
-            <a href="#workflow">Platform</a>
+            <a href="#workflow">How it works</a>
             <a href="#demo">Playground</a>
             <a href="#guide">Docs</a>
             <a href="/docs" target="_blank" rel="noreferrer">
@@ -223,6 +254,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
             {open && !signedIn && <a href="#login">Sign in</a>}
           </nav>
           <span className="spacer" />
+          <ThemeToggle />
           {!signedIn && (
             <a className="signin" href="#login">
               Sign in
@@ -242,6 +274,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
       </header>
       <main className="wrap">
         <section className="hero">
+          <Landscape />
           <div className="intro">
             <div className="eyebrow">
               <span className="signal">
@@ -250,16 +283,16 @@ function Home({ signedIn }: { signedIn: boolean }) {
                 <i />
                 <i />
               </span>{" "}
-              RAG engineering platform
+              Retrieval engineering
             </div>
             <h1>
-              Engineer better
+              Build better
               <br />
               <em>retrieval.</em>
             </h1>
             <p>
-              Build, evaluate, and optimize RAG pipelines on your own data.
-              Compare every change, from chunking to the final answer.
+              Turn documents into a working RAG pipeline. Test which settings
+              find the right evidence, then export the code.
             </p>
             <div className="actions">
               <a
@@ -284,7 +317,9 @@ function Home({ signedIn }: { signedIn: boolean }) {
           <div className="eyebrow">
             <Workflow size={16} /> Workflow
           </div>
-          <h2>From documents to a working API.</h2>
+          <h2>
+            From a file to a <em>working pipeline.</em>
+          </h2>
           <div className="columns">
             {[
               [
@@ -302,11 +337,15 @@ function Home({ signedIn }: { signedIn: boolean }) {
                 "Ship a version",
                 "Export a runnable Python project or publish a private endpoint with its own key.",
               ],
-            ].map(([Icon, title, desc]) => {
+            ].map(([Icon, title, desc], index) => {
               const Glyph = Icon as typeof Activity;
               return (
                 <article key={String(title)}>
-                  <Glyph />
+                  <div className="row">
+                    <Glyph />
+                    <span className="spacer" />
+                    <small>0{index + 1}</small>
+                  </div>
                   <h3>{String(title)}</h3>
                   <p>{String(desc)}</p>
                 </article>
@@ -410,6 +449,7 @@ function Auth({ mode }: { mode: string }) {
   }
   return (
     <div className="auth">
+      <ThemeToggle />
       <Brand />
       <form onSubmit={submit} className="panel">
         <h2>{title}</h2>

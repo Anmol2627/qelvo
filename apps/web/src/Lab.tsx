@@ -451,6 +451,13 @@ function Report({ run }: { run: Item }) {
         {d.stop || run.error || "In progress"}
       </p>
       <progress value={rows.length} max={d.settings.trials} />
+      {d.recommendation && (
+        <div className="advice">
+          Provisional document study · {d.probes} synthetic searches using terms
+          from the uploaded text. Validate with independent questions before
+          relying on the result.
+        </div>
+      )}
       <details>
         <summary>Run log and sources</summary>
         <pre>{d.events.join("\n")}</pre>

@@ -22,7 +22,9 @@ import {
 } from "./client";
 import { Select } from "./main";
 import { title, type Item, useProject } from "./project";
-import { Builder, Preview, Sources, activeDocs } from "./Builder";
+import { Builder, Preview, activeDocs } from "./Builder";
+import { DocumentStudy } from "./DocumentStudy";
+import { Vectors } from "./Vectors";
 
 export function Knowledge() {
   const { docs, act, base, busy, tab, remove } = useProject(),
@@ -100,6 +102,7 @@ export function Knowledge() {
           </button>
         </div>
       )}
+      <DocumentStudy key={docs.find((d) => d.state === "ready")?.id} />
       {docs.map((d) => (
         <div className="row record" key={d.id}>
           <FileText size={18} />
@@ -197,6 +200,7 @@ function Inspector({ id }: { id: string }) {
       points: number[][];
       dimensions: number;
       vector_bytes: number;
+      variance: number;
       norm_range: number[];
       index_ms: number;
     }>(),
@@ -205,11 +209,17 @@ function Inspector({ id }: { id: string }) {
   return (
     <div>
       <button
-        onClick={() => act(async () => I(await api(base + "/inspect/" + id)))}
+        aria-expanded={!!info}
+        onClick={() =>
+          info
+            ? I(undefined)
+            : act(async () => I(await api(base + "/inspect/" + id)))
+        }
       >
         <ScanSearch size={15} />
         Inspect chunks
-      </button>
+      </button>{" "}
+      <small>Vectors & PCA</small>
       {info && chunk && (
         <>
           <p>
@@ -218,24 +228,33 @@ function Inspector({ id }: { id: string }) {
             dimensions · {(info.vector_bytes / 1024).toFixed(1)} KiB of vectors
             · L2 norms {info.norm_range.map((n) => n.toFixed(3)).join(" – ")}
           </p>
-          <svg className="plot" viewBox="0 0 320 160">
-            {info.points.map(([x, y], i) => (
-              <circle
-                key={i}
-                cx={160 + x * 130}
-                cy={80 + y * 68}
-                r={selected === i ? 6 : 4}
-                fill={selected === i ? "#ff581c" : "#777773"}
-                onClick={() => S(i)}
-              >
-                <title>
-                  {info.chunks[i].name} · chunk {i + 1}
-                </title>
-              </circle>
-            ))}
-          </svg>
+          {info.points.length > 1 && (
+            <svg
+              className="plot"
+              aria-label="Chunk embeddings in two principal components"
+              viewBox="0 0 320 160"
+            >
+              {info.points.map(([x, y], i) => (
+                <circle
+                  key={i}
+                  cx={160 + x * 72}
+                  cy={80 - y * 72}
+                  r={selected === i ? 6 : 4}
+                  fill={selected === i ? "#ff581c" : "#777773"}
+                  onClick={() => S(i)}
+                >
+                  <title>
+                    {info.chunks[i].name} · chunk {i + 1}
+                  </title>
+                </circle>
+              ))}
+            </svg>
+          )}
           <small>
-            PCA projection. Distance here does not establish retrieval quality.
+            PCA projection ·{" "}
+            {info.points.length > 1
+              ? `${(info.variance * 100).toFixed(1)}% of variance shown. Select a dot or choose a chunk below.`
+              : "A single chunk has no spread to plot. Inspect its vector below."}
           </small>
           <select
             aria-label="Chunk"
@@ -252,6 +271,12 @@ function Inspector({ id }: { id: string }) {
             <mark>{chunk.text.slice(0, chunk.overlap_end)}</mark>
             {chunk.text.slice(chunk.overlap_end)}
           </pre>
+          <Vectors
+            key={selected}
+            id={id}
+            selected={selected}
+            chunks={info.chunks}
+          />
         </>
       )}
     </div>
@@ -316,15 +341,13 @@ export function Studio() {
   return (
     <>
       <div className="panel builder">
-        <Sources selected={selected} locked={code !== null} />
         <Builder
           stage={stage}
           select={S}
           code={code}
           edit={editCode}
           validate={validate}
-        />
-        {code === null && (
+        >
           <>
             <div className="fields">
               {stage === 0 && (
@@ -530,7 +553,7 @@ export function Studio() {
                 : "Add or select a processed document to index."}
             </small>
           </>
-        )}
+        </Builder>
       </div>
       {versions.length > 0 && <h3>Versions</h3>}
       <div className="pair">

@@ -16,12 +16,76 @@ test("two versions answer the same question and preserve their settings", async 
   await page.getByLabel("Project name").fill("Support");
   await button("Create project").click();
   await button("Add sample").click();
-  await button("Build pipeline").click();
+  await expect(
+    page.getByRole("heading", { name: "Document overview" }),
+  ).toBeVisible();
+  await button("Find a pipeline").click();
+  await expect(button("Review in Studio")).toBeVisible({ timeout: 45000 });
+  await expect(page.getByText(/4 of 4 trials/)).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({ path: "docs/screens/overview.png", fullPage: true });
+  await page.getByText("Why this result?").click();
+  await expect(page.locator(".autopilot .excerpt")).toHaveCount(3);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await button("Review in Studio").click();
+  await page.getByText("Suggested settings").click();
+  await expect(page.locator(".recommend")).toContainText("MRR");
+  await button("Apply suggestion").click();
+  await page.getByText("Suggested settings").click();
+  await expect(page.getByText(/Pinned versions/)).toBeVisible();
+  await button("JSON").click();
+  await page.getByLabel("Pipeline JSON").fill("{}");
+  await button("Validate & apply").click();
+  await expect(
+    page.getByRole("button", { name: /Embedding.*MiniLM/ }),
+  ).toBeVisible();
   await button("Zoom in").click();
   await expect(page.getByText("125%", { exact: true })).toBeVisible();
   await button("Reset layout").click();
+  await button("Expand canvas").click();
+  const editor = page.getByRole("dialog", { name: "Pipeline canvas" });
+  await editor.getByRole("button", { name: /Retrieval.*hybrid/ }).click();
+  await editor.getByLabel("Top K", { exact: true }).fill("2");
+  await editor
+    .getByLabel("Test question")
+    .fill("How long does standard shipping take?");
+  await button("Test draft").click();
+  await expect(
+    editor.getByText(/three to five business days/).first(),
+  ).toBeVisible();
+  await page.screenshot({ path: "docs/screens/canvas.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(editor.locator(".flowNode").first()).toBeInViewport();
+  await page.screenshot({ path: ".data/mobile-flow.png" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await editor.getByRole("button", { name: "Zoom in" }).click();
+  await expect(editor.getByText("125%")).toBeVisible();
+  await button("Fit and reset").click();
+  await editor.getByRole("button", { name: /Retrieval.*hybrid/ }).click();
+  await editor.getByLabel("Top K", { exact: true }).fill("3");
+  await button("Exit fullscreen").click();
+  await button("Switch to light theme").click();
+  await button("Expand canvas").click();
+  await expect(editor.locator(".flowNode")).toHaveCount(6);
+  await page.screenshot({ path: "docs/screens/canvas-light.png" });
+  await page.keyboard.press("Escape");
+  await button("Switch to dark theme").click();
   await button("Save & index").click();
   await expect(button("Inspect chunks")).toBeVisible();
+  await button("Inspect chunks").click();
+  await expect(page.locator(".vectorCells i")).toHaveCount(768);
+  await page.getByLabel("Compare embedding").selectOption("1");
+  await expect(page.locator(".vectorPanel")).toContainText("Chunk #2");
+  await page.getByLabel("Vector dimension", { exact: true }).press("End");
+  await expect(page.getByText("Dimension 384 of 384")).toBeVisible();
+  await page
+    .locator(".vectorPanel")
+    .screenshot({ path: "docs/screens/vectors.png" });
+  await button("Inspect chunks").click();
   await page.getByRole("button", { name: /Embedding.*MiniLM/ }).click();
   await page.getByLabel("Embedding model").selectOption("BGE");
   await page.getByLabel("Vector search").selectOption("faiss");

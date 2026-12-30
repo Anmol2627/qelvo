@@ -14,6 +14,12 @@
       content="A developer workspace for RAG experiments, retrieval traces and deployment."
     />
     <link rel="icon" href="/q.svg" />
+    <script>
+      try {
+        if(localStorage.getItem("qelvo.theme")==="light")document.documentElement.dataset.theme="light"
+      } catch {}
+    </script>
+    <style>html[data-theme="light"] #root > [role=status]{background:#fbfaf7!important;color:#bf3a0d!important}</style>
   </head>
   <body style="margin: 0">
     <div id="root" style="min-height: 100dvh">
@@ -25,8 +31,8 @@
           place-content: center;
           justify-items: center;
           gap: 18px;
-          background: #fbfaf7;
-          color: #a53311;
+          background: #090a0c;
+          color: #ff925e;
           font: 15px system-ui;
         "
       >

@@ -9,7 +9,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { ProjectView } from "./ProjectView";
-import { Brand } from "./main";
+import { Brand, ThemeToggle } from "./main";
 import { api, supa } from "./client";
 
 type Project = { name: string; id: string };
@@ -228,6 +228,7 @@ export default function Workspace() {
         <header className="row wrap">
           <Brand />
           <span className="spacer" />
+          <ThemeToggle />
           <button onClick={signout}>Sign out</button>
         </header>
         <section>

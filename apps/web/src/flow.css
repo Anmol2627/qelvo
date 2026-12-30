@@ -1,0 +1,342 @@
+.openFlow {
+  min-height: 34px;
+  color: var(--peach);
+  font-size: 13px;
+}
+body:has(.flowEditor[open]) {
+  overflow: hidden;
+}
+.flowEditor {
+  color: var(--ink);
+  background: var(--surface);
+  inset: 0;
+  padding: 0;
+  border: none;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+}
+.flowEditor[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.flowTop {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 22px;
+  gap: 14px;
+}
+.flowTop strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.flowTop button {
+  min-height: 35px;
+}
+.flowTag {
+  font: 11px var(--mono);
+  color: var(--peach);
+  background: color-mix(in srgb, var(--orange) 10%, transparent);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.flowBody {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 26vw, 380px);
+}
+.flowLeft {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  grid-template-rows: 1fr auto;
+  position: relative;
+}
+.flowView.canvasbox {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+.flowView:active {
+  cursor: grabbing;
+}
+.flowControls {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  padding: 4px;
+  gap: 3px;
+  z-index: 3;
+  box-shadow: 0 4px 16px #0001;
+}
+.flowControls button,
+.inspectorTop button {
+  border: none;
+  padding: 7px;
+  min-height: 30px;
+  background: transparent;
+}
+.flowControls button:hover,
+.inspectorTop button:hover {
+  background: var(--raised);
+}
+.flowControls small {
+  font: 12px var(--mono);
+  text-align: center;
+  min-width: 42px;
+}
+.flowScene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 490px;
+  margin: -245px 0 0 -450px;
+}
+.flowScene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flowScene > svg g path:first-child {
+    animation: transfer 1.6s linear infinite;
+  }
+  .flowScene.testing > svg g path:first-child {
+    animation-duration: 0.35s;
+    stroke-width: 4;
+  }
+}
+@keyframes transfer {
+  to {
+    stroke-dashoffset: -33;
+  }
+}
+.work .flowNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 210px;
+  height: 160px;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px 18px;
+  gap: 5px;
+  align-content: center;
+  text-align: left;
+  cursor: grab;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--tone) 19%, #14151a),
+    #16171c 92%
+  );
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, #202229);
+  box-shadow:
+    0 8px 16px #0003,
+    inset 0 1px #ffffff12;
+  touch-action: none;
+}
+.work .flowNode:active {
+  cursor: grabbing;
+}
+.work .flowNode:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--tone);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--tone) 23%, transparent),
+    0 10px 40px color-mix(in srgb, var(--tone) 14%, transparent);
+  z-index: 2;
+}
+.flowNode span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tone);
+  font-size: 14px;
+}
+.flowNode strong,
+.flowNode small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flowNode strong {
+  font-weight: 560;
+  font-size: 20px;
+  text-transform: capitalize;
+  letter-spacing: -0.035em;
+  color: white;
+}
+.flowNode[data-node="5"] strong,
+.flowNode[data-node="4"] strong {
+  text-transform: none;
+}
+.work .inspector .flowResult h4 {
+  margin: 22px 0 12px;
+}
+.flowNode[data-node="5"] strong {
+  font-size: 16px;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
+}
+.flowNode small {
+  font: 12px var(--mono);
+  color: #c4c6cf;
+}
+.flowInputGlyph {
+  display: grid;
+  place-items: center;
+  color: var(--tone);
+  height: 47px;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--tone) 10%, transparent),
+    transparent
+  );
+}
+.flowTest {
+  padding: 17px 24px 14px;
+  border-top: 1px solid var(--line);
+}
+.flowTest .row {
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+.work .flowTest input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.flowTest small {
+  display: block;
+  margin-top: 9px;
+  font-size: 12px;
+}
+.flowTest p {
+  margin: 5px 0;
+  max-height: 76px;
+  overflow: auto;
+}
+.inspector {
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  padding: 0 21px 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inspectorTop {
+  height: 63px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 4;
+}
+.inspectorTop > svg {
+  color: var(--peach);
+}
+.inspectorTop strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.inspectorTop button {
+  font-size: 12px;
+  color: var(--peach);
+}
+.work .inspector .fields {
+  grid-template-columns: 1fr;
+  gap: 13px;
+}
+.inspector .fields > * {
+  grid-column: 1 !important;
+}
+.inspector .actionsbar input,
+.inspector .preview select {
+  width: 100%;
+  max-width: 100%;
+  flex: 1 0 100%;
+}
+.inspector p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.inspector .flowResult > p {
+  font-size: 17px;
+  color: var(--ink);
+}
+.flowResult summary,
+.flowFile {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.flowFile {
+  display: grid;
+  gap: 4px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 780px) {
+  .flowTop {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .flowTop strong {
+    font-size: 15px;
+  }
+  .flowTop small {
+    display: none;
+  }
+  .flowBody {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 55%) minmax(0, 45%);
+  }
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-inline: 16px;
+  }
+  .inspectorTop {
+    height: 45px;
+    margin-bottom: 10px;
+  }
+  .flowTest {
+    padding: 10px 12px;
+  }
+  .flowTest small {
+    font-size: 10px;
+  }
+  .flowControls {
+    right: 6px;
+    top: 5px;
+    padding: 0;
+  }
+  .flowControls button {
+    min-height: 24px;
+    padding: 5px;
+  }
+  .flowControls small {
+    font-size: 10px;
+  }
+  .work .flowTest button {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .builderbar .openFlow {
+    order: 3;
+    width: 100%;
+  }
+}

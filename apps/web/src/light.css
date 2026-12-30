@@ -1,0 +1,142 @@
+.themeButton {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.auth > .themeButton {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+}
+@media (max-width: 640px) {
+  .crumb .themeButton {
+    margin-left: auto;
+  }
+  .landing header > .wrap.row {
+    gap: 8px;
+  }
+  .landing header .btn.black {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .landing header .btn.black svg {
+    display: none;
+  }
+  .landing .brand {
+    font-size: 22px;
+  }
+  .landing header > .wrap.row {
+    gap: 5px;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  background: #fbfaf7;
+  body {
+    --surface: #fff;
+    --raised: #f5f4f0;
+    --ink: #1c1c19;
+    --peach: #b43910;
+  }
+  .landscape {
+    display: none;
+  }
+  .stack .leader rect {
+    fill: #fff;
+    stroke: #d5d2cb;
+  }
+  .stack .leader text {
+    fill: #161718;
+  }
+  .stack .leader path {
+    stroke: #605e59;
+  }
+  .stack .plate:first-of-type path {
+    stroke: #ddd;
+  }
+  .stack .plate:not(.tiles) {
+    filter: grayscale(1) invert(1);
+  }
+  .stack #micro circle {
+    fill: #eee;
+  }
+  .landing .hero h1 {
+    font-size: clamp(46px, 6.6vw, 95px);
+  }
+  .autopilot {
+    background: linear-gradient(145deg, #f0ebff, #fbfaff);
+    border-color: #e6dbff;
+  }
+  .autopilot > .row:first-child,
+  .autopilot > .row:first-child small {
+    color: #6434b9;
+  }
+  .studyHead svg,
+  .qualityHint {
+    color: #a84b0a;
+  }
+  .excerpt p,
+  .microtitle,
+  .trialHead {
+    color: #504c58;
+  }
+  .excerpt strong {
+    color: #16151b;
+  }
+  .topics span {
+    background: #f6f5f2;
+    border-color: #dad9d6;
+    color: #53555e;
+  }
+  .trial.winner {
+    background: #d4f1e7;
+    color: #13573c;
+  }
+  .canvasbox {
+    background:
+      radial-gradient(#dad6cd 0.8px, transparent 1px) 0 0/16px 16px,
+      #f9f8f5;
+  }
+  .work .canvas .stage,
+  .work .flowNode {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--tone) 27%, white),
+      white
+    );
+    border-color: color-mix(in srgb, var(--tone) 78%, #424045);
+    box-shadow: 0 4px 8px #44331f12;
+  }
+  .work .canvas .stage:is([aria-pressed="true"], :hover),
+  .work .flowNode:is([aria-pressed="true"], :hover) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 35%, transparent);
+  }
+  .work .canvas .stage strong,
+  .work .flowNode strong {
+    color: #202026;
+  }
+  .work .canvas .stage small,
+  .work .flowNode small {
+    color: #424450;
+  }
+  .work .canvas .stage span,
+  .work .canvas .stage em,
+  .work .flowNode span,
+  .stageGlyph {
+    color: color-mix(in srgb, var(--tone) 60%, #090909);
+  }
+  .stage:not([aria-pressed="true"]):before,
+  .stage:not([aria-pressed="true"]):after {
+    background: white;
+  }
+  @media (max-width: 750px) {
+    .landing .hero h1 {
+      font-size: clamp(42px, 12vw, 69px);
+    }
+  }
+}

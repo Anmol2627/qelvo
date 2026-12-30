@@ -14,6 +14,18 @@ export type Item = {
   data: {
     sections: Hit[];
     profile: Record<string, string | number>;
+    overview?: {
+      topics: string[];
+      excerpts: {
+        page: number;
+        heading: string;
+        text: string;
+        section: number;
+      }[];
+    };
+    recommendation?: string;
+    probes?: number;
+    dataset?: Example[];
     quality?: string[];
     metadata?: { title: string; author: string; format: string };
     sources?: { id: string; name: string; version: number }[];
@@ -53,6 +65,8 @@ export const projectContext = createContext<{
   tab: (s: string) => void;
   act: (f: () => Promise<unknown>, message?: string) => Promise<void>;
   busy: boolean;
+  error: string;
+  note: string;
   remove: (item: Item) => void;
   space: string;
   refresh: () => void;

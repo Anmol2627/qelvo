@@ -26,7 +26,9 @@ test("register, ingest, index, query, evaluate and deploy", async ({
     buffer: Buffer.from("# Delivery\nPackages ship in five days."),
   });
   await button("Inspect").click();
-  await expect(page.getByText(/Packages ship/)).toBeVisible();
+  await expect(
+    page.locator("pre").filter({ hasText: /Packages ship/ }),
+  ).toBeVisible();
   await button("Build pipeline").click();
   await button("Collapse sidebar").click();
   await expect(button("Expand sidebar")).toBeVisible();
@@ -54,6 +56,10 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+  await expect(page.locator(".canvas .stage")).toHaveCount(4);
+  expect(
+    await page.locator(".canvas").evaluate((el) => el.clientHeight),
+  ).toBeGreaterThan(230);
   await page.screenshot({
     path: "docs/screens/mobile-studio.png",
     fullPage: true,
@@ -62,6 +68,7 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await button("Save & index").click();
   await button("Inspect chunks").click();
   await expect(page.getByText(/PCA projection/)).toBeVisible();
+  await expect(page.locator(".vectorCells i")).toHaveCount(384);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: "docs/screens/studio.png", fullPage: true });
   for (const [format, label] of [
@@ -106,6 +113,7 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await expect(page.getByText(/Tied on quality/)).toBeVisible();
   await button("Inspect questions").click();
   await expect(page.getByText("Trial 3 · mrr", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: "docs/screens/lab.png", fullPage: true });
   await button("Replay experiment").click();
   await expect(button("Replay experiment")).toHaveCount(2);
@@ -120,7 +128,9 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await expect(button("revoke")).toBeVisible();
   await button("Knowledge").click();
 
-  await expect(page.getByText("guide.md · v1")).toBeVisible();
+  await expect(
+    page.locator(".record").getByText("guide.md · v1"),
+  ).toBeVisible();
   await button("Sign out").click();
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill("sample@example.org");
