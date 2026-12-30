@@ -18,6 +18,7 @@ from models import MODELS
 from .auth import Name, project, session
 from .db import Entry, Project
 from .engine import terms
+from .insights import overview, probes
 from .metrics import Example, aggregate, normalized, score
 from .service import Config, build, corpus, load_index, resource, save
 
@@ -166,6 +167,75 @@ def start(
     return item.id
 
 
+@router.post("/recommend/{eid}")
+def recommend(
+    eid: str, p: Project = Depends(project), db: Session = Depends(session)
+) -> str:
+    """Run a bounded search on document-derived probes. No generation or publication."""
+    from .service import entries
+
+    doc = resource(db, p.id, eid, "document")
+    if doc.state != "ready":
+        raise HTTPException(409, "Wait for document processing to finish")
+    for job in entries(db, p.id, "run"):
+        if job.data.get("recommendation") == eid and job.state in ("running", "queued"):
+            return job.id
+    profile = doc.data["profile"]
+    structured = bool(profile.get("headings") or profile.get("tables"))
+    examples = probes(eid, doc.data.get("overview") or overview(doc.data["sections"]))
+    if not examples:
+        raise HTTPException(
+            422,
+            "Not enough searchable text. Try a longer document or create manual questions in Lab.",
+        )
+    first = Config.model_validate(
+        dict(
+            chunk="structure" if structured else "recursive",
+            size=192 if profile["tokens"] > 20000 else 112,
+            overlap=12,
+        )
+    )
+    settings = Run.model_validate(
+        dict(
+            name="Document study",
+            dataset="generated",
+            method="autopilot",
+            configs=[first.model_dump()],
+            trials=4,
+            seconds=180,
+        )
+    )
+    data = dict(
+        recommendation=eid,
+        documents=[eid],
+        sources=[
+            dict(
+                id=eid,
+                name=doc.name,
+                version=doc.data["version"],
+                sha256=doc.fingerprint,
+            )
+        ],
+        structured=structured,
+        dataset=examples,
+        probes=len(examples),
+        settings=settings.model_dump(),
+        trials=[],
+        events=[
+            f"Generated {len(examples)} local passage probes. Results are provisional.",
+            f"Started with {first.chunk} splitting for {profile['tokens']} tokens.",
+        ],
+        tokens=profile["tokens"],
+        environment=platform.python_version(),
+        models=MODELS,
+        metric_version=1,
+        elapsed=0.0,
+    )
+    item = save(db, p.id, "run", "Document study / " + doc.name[:58], data, queue=True)
+    db.commit()
+    return item.id
+
+
 @router.post("/runs/{eid}/replay")
 def replay(
     eid: str, p: Project = Depends(project), db: Session = Depends(session)
@@ -259,6 +329,24 @@ def plan(data: dict) -> tuple[Config, str]:
     rng.shuffle(grid)
     if settings["method"] == "random":
         return Config(**grid[0]), "Seeded random search"
+    if data.get("recommendation") and len(past) < 3:
+        missed = sum(row["scores"].get("hit") == 0 for row in past[-1]["rows"])
+        if len(past) == 1:
+            return Config(
+                **dict(base, model="BGE", retrieval="dense")
+            ), "Compare BGE dense search with the MiniLM hybrid baseline."
+        choice = dict(
+            base,
+            retrieval="RRF" if missed else "hybrid",
+            k=5 if missed else 2,
+            size=sizes[-1] if missed else sizes[1],
+            chunk="recursive" if base["chunk"] == "structure" else "sentence",
+        )
+        return Config(**choice), (
+            f"{missed} misses. Test broader context with rank fusion."
+            if missed
+            else "All target passages found. Test a smaller context budget with two results."
+        )
     if len(past) < 3:
         misses = sum(row["scores"].get("hit") == 0 for row in past[-1]["rows"])
         choice = min(
@@ -359,7 +447,10 @@ def step(db: Session, item: Entry) -> bool:
     elif len(trials) >= settings["trials"]:
         stop = "Trial limit reached"
     elif settings["method"] == "autopilot" and best is not None and len(trials) >= 2:
-        if trials[best]["metrics"][objective] >= settings["target"]:
+        if (
+            not data.get("recommendation")
+            and trials[best]["metrics"][objective] >= settings["target"]
+        ):
             stop = "Target reached"
         elif len(trials) - 1 - best >= 5:
             stop = "No improvement in five trials"

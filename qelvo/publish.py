@@ -233,6 +233,8 @@ def export(
             "uv.lock",
             "qelvo/__init__.py",
             "qelvo/engine.py",
+            "qelvo/insights.py",
+            "qelvo/metrics.py",
             "qelvo/vectors.py",
             "qelvo/rerank.py",
             "qelvo/parse.py",

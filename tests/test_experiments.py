@@ -119,6 +119,20 @@ def test_versioned_experiment():
         key = user.post(p + "/pipelines", json=dict(name="A", config=config)).json()
         assert tick()
         index = user.get(p + "/inspect/" + key).json()
+        vector_path = "/vectors/" + key + "/0"
+        assert stranger.get(other + vector_path).status_code == 404
+        assert user.get(p + vector_path + "?compare=-1").status_code == 404
+        pair = user.get(p + vector_path).json()
+        assert len(pair["first"]) == len(pair["second"]) == 384
+        assert pair["compare"] != 0
+        assert (
+            abs(
+                sum(x * y for x, y in zip(pair["first"], pair["second"], strict=True))
+                - pair["cosine"]
+            )
+            < 1e-5
+        )
+        assert user.get(p + vector_path + "?compare=1").json()["compare"] == 1
         assert index["dimensions"] == 384 and index["chunks"] == [
             dict(c, document=first) for c in preview["chunks"]
         ]
@@ -183,3 +197,42 @@ def test_evidence_grade():
     assert score(result, example, 1)["hit"] == 0
     assert score(result, example, 2)["mrr"] == 0.5
     assert score(result, example, 2)["citation_correctness"] == 0
+
+
+def test_document_study():
+    rates.clear()
+    with TestClient(app) as a, TestClient(app) as b:
+        p = register(a, "study@example.org")
+        other = register(b, "other-study@example.org")
+        passage = b"# Warranty\nHardware warranty is two years.\n# Delivery\nOrders ship in three weeks.\n# Refunds\nUnopened packages can be returned."
+        eid = a.post(p + "/upload", files={"file": ("guide.md", passage)}).json()
+        assert a.post(p + "/recommend/" + eid).status_code == 409
+        assert tick()
+        summary = a.get(p).json()[0]["data"]["overview"]
+        assert "warranty" in summary["topics"] and len(summary["excerpts"]) == 3
+        assert b.post(other + "/recommend/" + eid).status_code == 404
+        draft = dict(
+            documents=[eid], config={}, query="How long is the hardware warranty?"
+        )
+        assert b.post(other + "/try", json=draft).status_code == 404
+        preview = a.post(p + "/try", json=draft)
+        assert preview.is_success and "two years" in preview.json()["answer"]
+        assert preview.json()["chunk_count"] >= 1
+        assert (
+            a.post(p + "/try", json=dict(draft, documents=[eid, eid])).status_code
+            == 422
+        )
+        assert len(a.get(p).json()) == 1
+        job = a.post(p + "/recommend/" + eid).json()
+        assert job == a.post(p + "/recommend/" + eid).json()
+        for _ in range(4):
+            assert tick()
+        result = a.get(p + "/items/" + job).json()
+        assert result["state"] == "ready", result
+        data = result["data"]
+        assert len(data["trials"]) == 4 and data["best"] is not None
+        assert len({t["config"]["model"] for t in data["trials"]}) == 2
+        assert all(e["category"] == "synthetic" for e in data["dataset"])
+        assert not any(i["kind"] == "pipeline" for i in a.get(p).json())
+        assert a.delete(p + "/items/" + eid).is_success
+        assert a.get(p + "/items/" + job).status_code == 404

@@ -26,7 +26,7 @@ from sqlalchemy.orm import Session as DB
 from . import auth, demo, lab, providers, publish
 from .auth import Name, project, session
 from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
-from .engine import split
+from .engine import Index, split
 from .parse import EXTENSIONS
 from .service import Config, corpus, entries, execute, load_index, resource, save
 
@@ -106,6 +106,10 @@ def settings() -> dict:
 
 def summary(e: Entry, detail: bool = False) -> dict:
     data = e.data.copy()
+    if e.kind == "document" and e.state == "ready" and "overview" not in data:
+        from .insights import overview
+
+        data["overview"] = overview(data["sections"])
     if e.kind == "provider":
         data.pop("secret", None)
     if e.kind == "pipeline":
@@ -218,14 +222,11 @@ def preview(
     )
 
 
-@routes.post("/pipelines")
-def pipeline(
-    body: Pipeline, p: Project = Depends(project), db: DB = Depends(session)
-) -> str:
-    ids = body.documents or corpus(db, p.id)
+def selected_documents(ids: list[str], cfg: Config, p: Project, db: DB) -> list[Entry]:
     if len(set(ids)) != len(ids):
         raise HTTPException(422, "Choose each version once")
     names: set[str] = set()
+    docs = []
     for eid in ids:
         doc = resource(db, p.id, eid, "document")
         if doc.name in names:
@@ -233,8 +234,50 @@ def pipeline(
         names.add(doc.name)
         if doc.state != "ready":
             raise HTTPException(409, "Document not ready")
-    if body.config.source and body.config.source not in names:
+        docs.append(doc)
+    if cfg.source and cfg.source not in names:
         raise HTTPException(422, "The source filter must match a selected document")
+    return docs
+
+
+class DraftQuery(BaseModel):
+    documents: list[str] = Field(min_length=1, max_length=20)
+    config: Config
+    query: str = Field(min_length=1, max_length=800, pattern=r"\S")
+
+
+@routes.post("/try")
+def try_pipeline(
+    body: DraftQuery, p: Project = Depends(project), db: DB = Depends(session)
+) -> dict:
+    """Run the unsaved graph in memory with local extraction only."""
+    cfg = body.config.model_copy(update={"provider": "Extractive", "llm": ""})
+    docs = selected_documents(body.documents, cfg, p, db)
+    if sum(d.data["profile"]["tokens"] for d in docs) > 12000:
+        raise HTTPException(
+            422,
+            "Live preview handles up to 12,000 tokens. Select fewer files or save and index the full pipeline.",
+        )
+    sections = [dict(s, document=d.id) for d in docs for s in d.data["sections"]]
+    start = time.perf_counter()
+    try:
+        index = Index.build(sections, cfg)
+        elapsed = (time.perf_counter() - start) * 1000
+        return dict(
+            index_ms=elapsed,
+            chunk_count=len(index.chunks),
+            **index.query(body.query, cfg),
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@routes.post("/pipelines")
+def pipeline(
+    body: Pipeline, p: Project = Depends(project), db: DB = Depends(session)
+) -> str:
+    ids = body.documents or corpus(db, p.id)
+    selected_documents(ids, body.config, p, db)
     version = 1 + max(
         [
             e.data["version"]
@@ -267,23 +310,66 @@ def ask(
     return execute(db, resource(db, p.id, eid, "pipeline"), body.query)
 
 
+def saved_index(db: DB, p: Project, eid: str) -> Entry:
+    pipeline = resource(db, p.id, eid, "pipeline")
+    if pipeline.state != "ready":
+        raise HTTPException(409, "Wait for indexing")
+    return resource(db, p.id, pipeline.data["index"], "index")
+
+
+@routes.get("/vectors/{eid}/{position}")
+def vector_pair(
+    eid: str,
+    position: int,
+    compare: int | None = None,
+    p: Project = Depends(project),
+    db: DB = Depends(session),
+) -> dict:
+    """Only return the requested pair of embeddings from this saved version."""
+    import numpy as np
+
+    index = load_index(saved_index(db, p, eid))
+    vectors = index.vectors
+    if any(i is not None and not 0 <= i < len(vectors) for i in (position, compare)):
+        raise HTTPException(404, "Chunk not found")
+    first = vectors[position]
+    result = dict(model=index.model, first=first.tolist())
+    if len(vectors) == 1:
+        return result
+    # Index embeddings are normalized. Exclude the selected row from nearest-neighbor search.
+    if compare is None:
+        similarities = vectors @ first
+        similarities[position] = -np.inf
+        compare = int(similarities.argmax())
+    other = vectors[compare]
+    return dict(
+        **result,
+        compare=compare,
+        second=other.tolist(),
+        cosine=float(np.clip(first @ other, -1, 1)),
+        distance=float(np.linalg.norm(first - other)),
+    )
+
+
 @routes.get("/inspect/{eid}")
 def inspect(eid: str, p: Project = Depends(project), db: DB = Depends(session)) -> dict:
     import numpy as np
 
-    pipeline = resource(db, p.id, eid, "pipeline")
-    if pipeline.state != "ready":
-        raise HTTPException(409, "Wait for indexing")
-    item = resource(db, p.id, pipeline.data["index"], "index")
+    item = saved_index(db, p, eid)
     index = load_index(item)
     if len(index.chunks) > 1:
         centered = index.vectors - index.vectors.mean(axis=0)
-        _, _, basis = np.linalg.svd(centered, full_matrices=False)
+        _, singular, basis = np.linalg.svd(centered, full_matrices=False)
         projected = centered @ basis[:2].T
+        projected /= max(float(np.abs(projected).max()), 1e-8)
+        variance = float(
+            np.sum(singular[:2] ** 2) / max(float(np.sum(singular**2)), 1e-12)
+        )
     points = projected.tolist() if len(index.chunks) > 1 else [[0, 0]]
     lengths = np.linalg.norm(index.vectors, axis=1)
     return dict(
         points=points,
+        variance=variance if len(index.chunks) > 1 else 0,
         dimensions=index.vectors.shape[1],
         vector_bytes=index.vectors.nbytes,
         norm_range=[float(lengths.min()), float(lengths.max())],

@@ -10,6 +10,7 @@ from models import MODELS
 
 from .db import Entry, Job
 from .engine import Config, Index, np, tokenizer
+from .insights import overview
 from .parse import extract, profile, quality
 
 
@@ -79,6 +80,7 @@ def process(item: Entry) -> None:
         **item.data,
         "sections": sections,
         "profile": stats,
+        "overview": overview(sections),
         "metadata": sections[0].pop("metadata", {}),
         "quality": quality(stats),
     }
