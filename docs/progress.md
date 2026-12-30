@@ -4,7 +4,9 @@
 
 ### Experiment Studio update
 
-- 17 pytest tests and five Chromium tests passed on isolated databases. Ruff checks, formatting, mypy, npm lint and the production build passed.
+- 17 pytest tests and six Chromium tests passed on isolated databases. Ruff checks, formatting, mypy, npm lint and the production build passed.
+- Compared a MiniLM hybrid pipeline and a BGE dense FAISS pipeline on the same sample in Playground. Both answered the shipping question correctly. The downloaded report retained both configurations, matching source versions and the expanded query trace. Checked the comparison at 390 pixels.
+- Restarted the local server and worker. Confirmed the local settings endpoint reported the new vector settings and that all three JavaScript and CSS assets returned HTTP 200.
 - Parsed generated PDF and DOCX examples, checked heading and table order, and ran local Tesseract on an image-only English PDF. Verified normalized vector scores across FAISS and NumPy for three metrics, local query expansion, passage-level labels, CSV imports and independent FAISS export execution.
 - Changed a document after a run and replayed its original version. Confirmed unrelated accounts cannot preview another project's source, reference its labels or replay its experiments. Verified deployment aggregates without query text and exercised generation and disconnection with a simulated provider.
 - Chromium exercised the editor on desktop and a 390-pixel viewport, rejected an invalid JSON configuration, ran a three-metric sweep and replayed the saved trial configurations. [Studio](screens/studio.png) and [Lab](screens/lab.png) show test data. The single-question browser scenario verifies workflow only.
