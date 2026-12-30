@@ -87,6 +87,12 @@ def test_provider_generation_and_disconnect(monkeypatch: pytest.MonkeyPatch):
         ).json()
         assert tick()
         url = p + "/query/" + pipeline
+        for extension in ("py", "ipynb"):
+            artifact = client.get(p + "/export/" + pipeline + "?format=" + extension)
+            assert artifact.is_success
+            assert "test-only-key" not in artifact.text
+            assert "test-model" in artifact.text and "PROVIDER_KEY" in artifact.text
+        assert not requests
         body = {"query": "When do orders ship?"}
         result = client.post(url, json=body).json()
         assert (

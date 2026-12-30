@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from .auth import access, digest, identity, project, session
 from .db import Deployment, Entry, Project, Usage, User
+from .portable import portable
 from .service import execute, resource, save
 
 router = APIRouter()
@@ -200,10 +201,29 @@ def serve(
 
 @router.get(root + "/export/{eid}")
 def export(
-    eid: str, p: Project = Depends(project), db: Session = Depends(session)
+    eid: str,
+    p: Project = Depends(project),
+    db: Session = Depends(session),
+    format: Literal["zip", "py", "ipynb"] = "zip",
 ) -> Response:
     pipeline = ready(db, p, eid)
     cfg = pipeline.data["config"]
+    if format != "zip":
+        docs = [resource(db, p.id, i, "document") for i in pipeline.data["documents"]]
+        sources = {d.name: d.fingerprint for d in docs if d.fingerprint}
+        if len(sources) != len(docs):
+            raise HTTPException(
+                409, "Use one distinct, verifiable version per filename"
+            )
+        return Response(
+            portable(cfg, sources, format == "ipynb"),
+            media_type="application/x-ipynb+json"
+            if format == "ipynb"
+            else "text/x-python",
+            headers={
+                "Content-Disposition": f'attachment; filename="qelvo-v{pipeline.data["version"]}.{format}"'
+            },
+        )
     buffer = io.BytesIO()
     rootdir = Path(__file__).resolve().parent.parent
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:

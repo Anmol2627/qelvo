@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import subprocess
 import sys
@@ -100,6 +101,52 @@ def test_lab_and_export(tmp_path: Path):
             )
             assert not out.returncode, out.stderr
         assert "ten days" in out.stdout
+        isolated = tmp_path / "isolated"
+        isolated.mkdir()
+        (isolated / "documents").mkdir()
+        (isolated / "documents/test.txt").write_bytes(raw)
+        for ext in ("py", "ipynb"):
+            path = "/export/" + key + "?format=" + ext
+            assert b.get(q + path).status_code == 404
+            response = a.get(p + path)
+            assert response.status_code == 200 and raw not in response.content
+            assert "from qelvo" not in response.text
+            if ext == "py":
+                code = response.text
+                args = [question]
+            else:
+                cells = response.json()["cells"]
+                assert all(not c.get("outputs") for c in cells)
+                code = "\n\n".join(
+                    "".join(c["source"]) for c in cells if c["cell_type"] == "code"
+                )
+                args = []
+            (isolated / "pipeline.py").write_text(code, encoding="utf8")
+            executed = subprocess.run(
+                [sys.executable, "-I", "pipeline.py", *args],
+                env=env,
+                cwd=isolated,
+                capture_output=True,
+                text=True,
+                timeout=90,
+            )
+            assert executed.returncode == 0, executed.stderr
+            assert "ten days" in executed.stdout
+            if ext == "py":
+                assert json.loads(executed.stdout)["answer"] == out.stdout.strip()
+                assert json.loads(executed.stdout)["backend"] == "faiss"
+                (isolated / "documents/test.txt").write_bytes(b"Wrong version")
+                mismatch = subprocess.run(
+                    [sys.executable, "-I", "pipeline.py", question],
+                    env=env,
+                    cwd=isolated,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                assert mismatch.returncode and "Content differs" in mismatch.stderr
+                (isolated / "documents/test.txt").write_bytes(raw)
+        assert a.get(p + "/export/" + key + "?format=exe").status_code == 422
         deployment = a.post(
             p + "/deployments", json=dict(pipeline=key, approved=True, quota=2)
         ).json()
