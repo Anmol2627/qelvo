@@ -1,0 +1,27 @@
+name: Deploy verified main
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Update the configured Docker host
+        env:
+          TARGET: ${{ secrets.SSH_TARGET }}
+          KNOWN: ${{ secrets.SSH_KNOWN_HOSTS }}
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
+        run: |
+          set -eu
+          test -n "$KEY" && test -n "$TARGET" && test -n "$KNOWN" && test -n "$ORIGIN" || exit 1
+          mkdir -m 700 -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes "$TARGET" "cd /srv/qelvo && git pull --ff-only origin main && test \$(git rev-parse HEAD) = $GITHUB_SHA && docker compose up -d --build --wait"
+          curl --fail --retry 5 "$ORIGIN/api/settings" > /dev/null
+          curl --fail --json '{"query":"What is the return policy?"}' "$ORIGIN/api/demo" | grep '30 days'

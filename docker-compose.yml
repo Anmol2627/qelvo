@@ -1,0 +1,24 @@
+x-runtime: &runtime
+  build: .
+  image: qelvo:local
+  env_file: .env
+  restart: unless-stopped
+  volumes:
+    - qelvo-data:/app/.data
+services:
+  api:
+    <<: *runtime
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/settings')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *runtime
+    command: [".venv/bin/python", "-m", "qelvo.worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  qelvo-data:

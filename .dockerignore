@@ -1,0 +1,17 @@
+**
+!apps/
+!apps/web/
+!apps/web/**
+apps/web/dist
+!package*.json
+!tsconfig.json
+!pyproject.toml
+!uv.lock
+!models.py
+!standalone/
+!standalone/**
+!qelvo/
+!qelvo/**
+**/__pycache__
+**/.env*
+**/*.db

@@ -1,0 +1,35 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run ruff format --check . && uv run ruff check . && uv run mypy qelvo
+      - run: uv run python -m qelvo.db && uv run python -m qelvo.db
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:local-ci-only@localhost:5432/postgres
+      - run: uv run python models.py && uv run pytest -q
+      - run: npm ci && npm run lint && npm run build
+      - run: npx playwright install --with-deps chromium && npm test
+      - run: docker build -t qelvo:ci .
