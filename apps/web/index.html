@@ -16,7 +16,37 @@
     <link rel="icon" href="/q.svg" />
   </head>
   <body style="margin: 0">
-    <div id="root"></div>
+    <div id="root" style="min-height: 100dvh">
+      <div
+        role="status"
+        style="
+          min-height: 100dvh;
+          display: grid;
+          place-content: center;
+          justify-items: center;
+          gap: 18px;
+          background: #fbfaf7;
+          color: #a53311;
+          font: 15px system-ui;
+        "
+      >
+        <img src="/q.svg" width="44" alt="Qelvo" />
+        <span id="boot-message">Opening Qelvo…</span>
+        <button id="boot-retry" hidden onclick="location.reload()">
+          Retry
+        </button>
+      </div>
+    </div>
+    <script>
+      setTimeout(function () {
+        const label = document.getElementById("boot-message");
+        if (label) {
+          label.textContent =
+            "Still waiting for Qelvo. Check your connection or retry.";
+          document.getElementById("boot-retry").hidden = false;
+        }
+      }, 10000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

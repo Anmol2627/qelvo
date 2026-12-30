@@ -145,7 +145,9 @@ header.row {
   font-size: 27px;
   font-weight: 660;
   letter-spacing: -1.45px;
-  gap: 7px;
+  gap: 0;
+  font-size: 30px;
+  line-height: 1;
 }
 .brand img {
   height: 34px;
@@ -638,5 +640,98 @@ footer {
   }
   * {
     transition: none !important;
+  }
+}
+
+.brand img {
+  width: 34px;
+  margin-right: 1px;
+}
+.brand span {
+  padding-bottom: 1px;
+}
+.brand {
+  width: max-content;
+}
+.auth .brand {
+  margin-inline: auto;
+}
+.auth form small {
+  line-height: 1.5;
+}
+.auth form h2 {
+  margin-bottom: -8px;
+}
+.stack {
+  cursor: pointer;
+  touch-action: pan-y;
+  outline-offset: 4px;
+  user-select: none;
+}
+.stack:focus-visible,
+.filebtn:focus-within {
+  outline: 2px solid #bd3d10;
+  border-radius: 12px;
+}
+.stack text {
+  pointer-events: none;
+}
+.stack .tile,
+.stack .plate,
+.stack .leader {
+  transition: transform 0.46s cubic-bezier(0.21, 0.8, 0.3, 1);
+}
+.stack .tile {
+  transform: translateY(var(--rise, 0px));
+}
+.stack .plate,
+.stack .leader {
+  transform: translate(var(--sx, 0px), var(--sy, 0px));
+}
+.stack .tile-top {
+  transition: fill 0.2s;
+}
+.stack .nearby .tile-top {
+  fill: #ffc18f;
+}
+.stack .signal-line {
+  animation: dash-flow 5s linear infinite;
+}
+.stack .feature {
+  animation: float-tile 4s ease-in-out infinite alternate;
+}
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+@keyframes float-tile {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  78%,
+  100% {
+    transform: translateY(-7px);
+  }
+}
+@media (max-width: 780px) {
+  .brand {
+    font-size: 26px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack .feature,
+  .stack .signal-line {
+    animation: none;
+  }
+  .stack .tile,
+  .stack .plate,
+  .stack .leader {
+    transition: none;
   }
 }

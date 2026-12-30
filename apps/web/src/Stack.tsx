@@ -1,3 +1,4 @@
+﻿import { useState, useRef, type PointerEvent, type CSSProperties } from "react";
 function slab(
   y: number,
   fill: string,
@@ -13,7 +14,6 @@ function slab(
         stroke={edge}
       />
       <path
-        id="top"
         d="M130 -1L282 -79Q300 -88 318 -79L470 -1Q490 10 470 21L318 99Q300 108 282 99L130 21Q110 10 130 -1Z"
         stroke={edge}
         fill={fill}
@@ -26,13 +26,77 @@ function slab(
   );
 }
 export function Stack() {
+  const [expanded, setExpanded] = useState(false);
+  const svg = useRef<SVGSVGElement>(null);
+  function track(event?: PointerEvent<SVGSVGElement>) {
+    const root = svg.current;
+    if (!root) return;
+    const matrix = root.getScreenCTM();
+    const pointer =
+      event && matrix && !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? new DOMPoint(event.clientX, event.clientY).matrixTransform(
+            matrix.inverse(),
+          )
+        : null;
+    root.style.setProperty(
+      "--tilt-x",
+      pointer ? (pointer.x - 305) * 0.038 + "px" : "0px",
+    );
+    root.style.setProperty(
+      "--tilt-y",
+      pointer ? (pointer.y - 232) * 0.028 + "px" : "0px",
+    );
+    for (const tile of root.querySelectorAll<SVGGElement>(".tile")) {
+      const distance = pointer
+        ? Math.hypot(
+            pointer.x - Number(tile.dataset.x),
+            (pointer.y - Number(tile.dataset.y)) * 1.55,
+          )
+        : Infinity;
+      const rise = Math.max(0, 1 - distance / 86);
+      tile.style.setProperty("--rise", -rise * 23 + "px");
+      tile.classList.toggle("nearby", distance < 36);
+    }
+  }
+  function depth(layer: number): CSSProperties {
+    return {
+      "--sx": "calc(var(--tilt-x, 0px) * " + layer + ")",
+      "--sy":
+        "calc(var(--tilt-y, 0px) * " +
+        layer +
+        " - " +
+        (expanded ? 26 * layer : 0) +
+        "px)",
+    } as CSSProperties;
+  }
+  const toggle = () => setExpanded((v) => !v);
+
   return (
     <svg
       className="stack"
       viewBox="0 0 610 465"
-      role="img"
-      aria-label="An exploded isometric illustration of document, embedding and retrieval layers"
+      role="button"
+      ref={svg}
+      tabIndex={0}
+      aria-pressed={expanded}
+      aria-label={
+        expanded ? "Collapse retrieval layers" : "Expand retrieval layers"
+      }
+      onPointerMove={(e) => {
+        if (e.pointerType !== "touch") track(e);
+      }}
+      onPointerLeave={() => track()}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      }}
     >
+      <title>
+        Explore the retrieval stack. Click or tap to separate the layers.
+      </title>
       <defs>
         {[
           ["silver", "#c1c1bf", "#fbfaf7", "#a6a7a6", "#eeefee"],
@@ -85,7 +149,9 @@ export function Stack() {
         opacity=".2"
         filter="url(#shadow)"
       />
-      {slab(294, "#f7f7f4", "url(#silver)", "#bcbdb9", "url(#grid)")}
+      <g className="plate" style={depth(-1)}>
+        {slab(294, "#f7f7f4", "url(#silver)", "#bcbdb9", "url(#grid)")}
+      </g>
       <ellipse
         cx="300"
         cy="293"
@@ -95,7 +161,13 @@ export function Stack() {
         filter="url(#shadow)"
       />
       {slab(207, "#343532", "url(#dark)", "#10110f", "url(#micro)")}
-      <g fill="none" stroke="#ff5718" strokeWidth="1.3" strokeDasharray="3 4">
+      <g
+        className="signal-line"
+        fill="none"
+        stroke="#ff5718"
+        strokeWidth="1.3"
+        strokeDasharray="3 4"
+      >
         {[150, 224, 300, 376, 450].map((x) => (
           <path
             key={x}
@@ -103,7 +175,7 @@ export function Stack() {
           />
         ))}
       </g>
-      <g className="tiles">
+      <g className="tiles plate" style={depth(1)}>
         {Array.from({ length: 7 }, (_, j) =>
           Array.from({ length: 7 }, (_, i) => {
             const lift =
@@ -127,18 +199,30 @@ export function Stack() {
                   ")"
                 }
               >
-                <path
-                  d="M-24 0V15L0 27.5L24 15V0"
-                  fill="url(#orange)"
-                  stroke="#cc3b00"
-                  strokeWidth=".6"
-                />
-                <path
-                  d="M0 -12.5L24 0L0 12.5L-24 0Z"
-                  fill={lift ? "#ffbb8f" : "url(#hot)"}
-                  stroke="#ffc89d"
-                  strokeWidth=".8"
-                />
+                <g
+                  className="tile"
+                  data-x={300 + (i - j) * 25.5}
+                  data-y={46 + (i + j) * 13.25 - lift}
+                >
+                  <g
+                    className={lift ? "feature" : ""}
+                    style={{ animationDelay: -(i + j) * 0.45 + "s" }}
+                  >
+                    <path
+                      d="M-24 0V15L0 27.5L24 15V0"
+                      fill="url(#orange)"
+                      stroke="#cc3b00"
+                      strokeWidth=".6"
+                    />
+                    <path
+                      className="tile-top"
+                      d="M0 -12.5L24 0L0 12.5L-24 0Z"
+                      fill={lift ? "#ffbb8f" : "url(#hot)"}
+                      stroke="#ffc89d"
+                      strokeWidth=".8"
+                    />
+                  </g>
+                </g>
               </g>
             );
           }),
@@ -149,7 +233,13 @@ export function Stack() {
         ["Embeddings", 153, 231, 72, 192],
         ["Documents", 447, 323, 515, 280],
       ].map(([title, x, y, a, b]) => (
-        <g key={title}>
+        <g
+          className="leader"
+          style={depth(
+            title === "Retrieval" ? 1 : title === "Documents" ? -1 : 0,
+          )}
+          key={title}
+        >
           <path d={`M${x} ${y}L${a} ${b}v-11`} stroke="#797974" fill="none" />
           <circle cx={x} cy={y} r="4" fill="#ff5617" stroke="white" />
           <rect

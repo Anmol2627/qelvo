@@ -21,34 +21,80 @@ import { title, type Item, useProject } from "./project";
 
 export function Knowledge() {
   const { docs, act, base, busy, tab, remove } = useProject(),
-    [doc, D] = useState<Item>();
+    [doc, D] = useState<Item>(),
+    [drag, highlight] = useState(false);
+  const upload = (files: File[]) =>
+    act(async () => {
+      for (const file of files) {
+        const data = new FormData();
+        data.append("file", file);
+        await api(base + "/upload", data);
+      }
+    }, "Upload queued");
   return (
     <>
-      <div className="panel upload">
-        <UploadCloud size={32} />
-        <h3>Add documents</h3>
+      <div
+        className={"panel upload" + (drag ? " dragging" : "")}
+        onDragOver={(e) => {
+          e.preventDefault();
+          highlight(true);
+        }}
+        onDragLeave={() => highlight(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          highlight(false);
+          if (!busy) upload(Array.from(e.dataTransfer.files));
+        }}
+      >
+        <div className="setupicon">
+          <UploadCloud size={24} />
+        </div>
+        <h3>Drop documents here</h3>
         <p>
           PDF, DOCX, TXT, Markdown, CSV, JSON or HTML ·{" "}
           {settings.upload / 1048576} MB per file
         </p>
-        <input
-          type="file"
-          aria-label="Upload documents"
-          multiple
-          disabled={busy}
-          onChange={(e) => {
-            const files = Array.from(e.target.files || []);
-            e.target.value = "";
-            act(async () => {
-              for (const file of files) {
-                const data = new FormData();
-                data.append("file", file);
-                await api(base + "/upload", data);
-              }
-            }, "Upload queued");
-          }}
-        />
+        <label className="btn primary filebtn">
+          Browse files
+          <input
+            type="file"
+            aria-label="Upload documents"
+            multiple
+            disabled={busy}
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              e.target.value = "";
+              if (files.length) upload(files);
+            }}
+          />
+        </label>
       </div>
+      {!docs.length && (
+        <div className="sampleline row">
+          <FileText size={22} />
+          <div>
+            <strong>Try a sample document</strong>
+            <p>Use a short support guide to test your first pipeline.</p>
+          </div>
+          <span className="spacer" />
+          <button
+            disabled={busy}
+            onClick={() =>
+              upload([
+                new File(
+                  [
+                    "# Returns\nUnused products can be returned within 30 days of delivery.\n# Shipping\nStandard shipping takes three to five business days.\n# Warranty\nThe warranty covers manufacturing defects for two years.",
+                  ],
+                  "Sample support guide.md",
+                  { type: "text/markdown" },
+                ),
+              ])
+            }
+          >
+            Add sample
+          </button>
+        </div>
+      )}
       {docs.map((d) => (
         <div className="row record" key={d.id}>
           <FileText size={18} />
@@ -79,7 +125,7 @@ export function Knowledge() {
           </button>
         </div>
       ))}
-      {doc && (
+      {doc && docs.some((d) => d.id === doc.id) && (
         <div className="panel">
           <h3>{title(doc)}</h3>
           <div className="stats">
@@ -522,7 +568,7 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
       <div className="pair">
         {results.map(({ id, r, error }) => (
           <div key={id} className="panel">
-            <h3>{title(pipes.find((p) => p.id === id)!)}</h3>
+            <h3>{pipes.find((p) => p.id === id)?.name || "Removed version"}</h3>
             {error && <p role="alert">{error}</p>}
             {r && (
               <>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, lazy, Suspense } from "react";
+import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -19,16 +19,17 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "@fontsource/instrument-serif/400-italic.css";
+
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import { api, settings, supa, type Result } from "./client";
 import { Stack } from "./Stack";
-const Workspace = lazy(() => import("./Workspace"));
+import Workspace from "./Workspace";
 export function Brand() {
   return (
-    <a className="brand" href="#">
-      <img src="/q.svg" width="34" alt="" />
-      Qelvo
+    <a className="brand" href="#home" aria-label="Qelvo home">
+      <img src="/q.svg" width="36" alt="Q" />
+      <span>elvo</span>
     </a>
   );
 }
@@ -205,10 +206,10 @@ function Demo() {
     </section>
   );
 }
-function Home() {
+function Home({ signedIn }: { signedIn: boolean }) {
   const [open, O] = useState(false);
   return (
-    <>
+    <div className="landing" id="home">
       <header>
         <div className="wrap row">
           <Brand />
@@ -219,14 +220,16 @@ function Home() {
             <a href="/docs" target="_blank" rel="noreferrer">
               API <ArrowUpRight size={14} />
             </a>
-            {open && <a href="#login">Sign in</a>}
+            {open && !signedIn && <a href="#login">Sign in</a>}
           </nav>
           <span className="spacer" />
-          <a className="signin" href="#login">
-            Sign in
-          </a>
-          <a className="btn black" href="#signup">
-            Get started <ArrowRight size={16} />
+          {!signedIn && (
+            <a className="signin" href="#login">
+              Sign in
+            </a>
+          )}
+          <a className="btn black" href={signedIn ? "#workspace" : "#signup"}>
+            {signedIn ? "Workspace" : "Get started"} <ArrowRight size={16} />
           </a>
           <button
             aria-label="Toggle navigation"
@@ -259,8 +262,12 @@ function Home() {
               Compare every change, from chunking to the final answer.
             </p>
             <div className="actions">
-              <a className="btn primary" href="#signup">
-                Start building <ArrowRight size={18} />
+              <a
+                className="btn primary"
+                href={signedIn ? "#workspace" : "#signup"}
+              >
+                {signedIn ? "Open workspace" : "Start building"}{" "}
+                <ArrowRight size={18} />
               </a>
               <a className="btn" href="#demo">
                 <Play size={15} fill="currentColor" />
@@ -343,10 +350,12 @@ function Home() {
           <Brand />
           <span className="spacer" />
           <a href="#demo">Playground</a>
-          <a href="#signup">Get started</a>
+          <a href={signedIn ? "#workspace" : "#signup"}>
+            {signedIn ? "Workspace" : "Get started"}
+          </a>
         </footer>
       </main>
-    </>
+    </div>
   );
 }
 function Auth({ mode }: { mode: string }) {
@@ -404,6 +413,15 @@ function Auth({ mode }: { mode: string }) {
       <Brand />
       <form onSubmit={submit} className="panel">
         <h2>{title}</h2>
+        <small>
+          {signup
+            ? "Set up a private workspace for your retrieval experiments."
+            : reset
+              ? "We will email you a secure recovery link."
+              : change
+                ? "Choose a new password for your account."
+                : "Continue to your engineering workspace."}
+        </small>
         {!change && (
           <label>
             Email
@@ -417,7 +435,7 @@ function Auth({ mode }: { mode: string }) {
               type="password"
               name="password"
               placeholder="At least 10 characters"
-              minLength={10}
+              minLength={signup || change ? 10 : 1}
               required
               autoComplete={
                 signup || change ? "new-password" : "current-password"
@@ -454,11 +472,21 @@ function Auth({ mode }: { mode: string }) {
   );
 }
 function App() {
+  const [signedIn, signed] = useState(false);
   const [mode, page] = useState(location.hash.slice(1));
   useEffect(() => {
-    const update = () => page(location.hash.slice(1));
+    const update = () => {
+      const section = location.hash.slice(1);
+      page(section);
+      requestAnimationFrame(() => {
+        if (["guide", "demo", "workflow"].includes(section))
+          document.getElementById(section)?.scrollIntoView();
+        else window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    };
     window.addEventListener("hashchange", update);
     const sub = supa?.auth.onAuthStateChange((event, session) => {
+      signed(!!session);
       if (event === "PASSWORD_RECOVERY") location.hash = "change";
       else if (
         session &&
@@ -474,12 +502,30 @@ function App() {
   }, []);
   if (["login", "signup", "reset", "change"].includes(mode))
     return <Auth key={mode} mode={mode} />;
-  if (mode === "workspace")
-    return (
-      <Suspense fallback={<p>Opening workspace…</p>}>
-        <Workspace />
-      </Suspense>
-    );
-  return <Home />;
+  if (mode === "workspace") return <Workspace />;
+  return <Home signedIn={signedIn} />;
 }
-createRoot(document.getElementById("root")!).render(<App />);
+class AppBoundary extends React.Component<{ children: React.ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="auth">
+        <Brand />
+        <div className="panel">
+          <h3>Unable to display this page</h3>
+          <p>Reload Qelvo to reopen your saved work.</p>
+          <button onClick={() => location.reload()}>Reload</button>
+        </div>
+      </div>
+    );
+  }
+}
+createRoot(document.getElementById("root")!).render(
+  <AppBoundary>
+    <App />
+  </AppBoundary>,
+);

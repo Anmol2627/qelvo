@@ -1,3 +1,19 @@
 # Verification ledger
-Local API journey passed with SQLite, two accounts, expired worker lease, Markdown ingestion, both CPU embedding models, cited extractive answers and project cleanup. Disabled model padding and truncation after the first short-document test exposed empty chunks.
-Supabase returned email authentication enabled and confirmation required. Applied the initial schema twice and confirmed RLS on all nine tables. User sign-in callbacks and hosted application delivery remain unverified.
+
+## Local checks · 2026-12-30
+
+- Python 3.12 and Node 22. All eight pytest tests passed. Ruff lint and format checks, mypy, npm lint and the production build passed. Automated tests used isolated databases.
+- The API checks covered two accounts, project isolation, worker lease recovery, ingestion, CPU embeddings, cited answers, project cleanup, credential permissions and standalone export. The provider permission test used a simulated model list. Disabled model padding and truncation after the first short-document test exposed empty chunks.
+- All five Playwright tests passed in Chromium. The suite exercised the sample query and sources at 1440 and 390 pixels, hover and keyboard controls, touch with reduced motion, local registration, indexing, querying, evaluation, deployment, revocation and returning to a saved project after signing in again.
+- A previous build requested a missing workspace script after login. The workspace now loads with the main bundle and local builds retain previous assets. Confirmed all six mobile tabs fit in the [390-pixel view](screens/mobile-settings.png). The local page returned HTTP 200 on port 8000 with the worker running.
+- Docker Compose configuration validated. An earlier local image build passed an English scanned PDF and sample inference check. The latest interface was tested with the native build.
+- [Benchmark results](benchmarking.md) cover local retrieval and extractive answers only.
+
+## Hosted checks
+
+- Supabase reported email authentication enabled with confirmation required. Applied the initial schema twice, confirmed row-level security on all nine tables and checked anonymous access restrictions. A signed-in session reached the account and workspaces endpoints. Automated tenant checks used local test accounts.
+- Gemini and Groq returned model listings. No live generation was attempted.
+
+## Next verification
+
+Public deployment is deferred. Before publishing, measure API and worker memory on the chosen host and address continuous worker polling for sleeping services. Verify email confirmation and any enabled OAuth callbacks end to end, then run the [deployment checks](deployment.md). Live generation and hosted account deletion remain unverified.

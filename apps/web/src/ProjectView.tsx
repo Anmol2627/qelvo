@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Database,
   Workflow,
@@ -24,7 +24,10 @@ export function ProjectView({
 }) {
   const base = "/api/projects/" + id;
   const [items, set] = useState<Item[]>([]),
-    [screen, tab] = useState("Knowledge"),
+    [screen, selectTab] = useState(
+      () => sessionStorage.getItem("view." + id) || "Knowledge",
+    ),
+    [loading, L] = useState(true),
     [busy, B] = useState(false),
     [error, E] = useState(""),
     [note, N] = useState(""),
@@ -36,11 +39,19 @@ export function ProjectView({
       split: "dev",
       answerable: true,
     });
+  const tab = (next: string) => {
+    selectTab(next);
+    sessionStorage.setItem("view." + id, next);
+    window.scrollTo(0, 0);
+  };
+
   const refresh = useCallback(async () => {
     try {
       set(await api<Item[]>(base));
     } catch (e) {
       E((e as Error).message);
+    } finally {
+      L(false);
     }
   }, [base]);
   const pending = items.filter((i) =>
@@ -65,8 +76,8 @@ export function ProjectView({
     } catch (e) {
       E((e as Error).message);
     } finally {
+      await refresh();
       B(false);
-      refresh();
     }
   }
   function remove(item: Item) {
@@ -118,6 +129,7 @@ export function ProjectView({
             return (
               <button
                 key={t}
+                aria-current={screen === t ? "page" : undefined}
                 className={screen === t ? "active" : ""}
                 onClick={() => {
                   tab(t);
@@ -131,14 +143,28 @@ export function ProjectView({
             );
           })}
         </div>
-        <div className="row">
+        <div className="row pagetitle">
           <h2>{screen}</h2>
           <span className="spacer" />
           <small>
-            {name} · {docs.length} {docs.length === 1 ? "file" : "files"} ·{" "}
+            {docs.length} {docs.length === 1 ? "file" : "files"} ·{" "}
             {pipes.length} indexed
           </small>
         </div>
+        <p className="subtitle">
+          {
+            [
+              "Add source documents to " +
+                name +
+                " and verify the extracted text.",
+              "Choose how your pipeline splits, indexes and retrieves evidence.",
+              "Test the same question against saved pipeline versions.",
+              "Measure retrieval quality on labeled questions and optimize your pipeline.",
+              "Publish a selected version and monitor its usage.",
+              "Manage provider credentials and workspace access.",
+            ][tabs.indexOf(screen)]
+          }
+        </p>
         {(pending > 0 || busy) && (
           <p role="status">
             {busy
@@ -148,7 +174,9 @@ export function ProjectView({
         )}
         {error && <p role="alert">{error}</p>}
         {note && <p role="status">{note}</p>}
-        {screen === "Knowledge" ? (
+        {loading ? (
+          <p role="status">Loading project…</p>
+        ) : screen === "Knowledge" ? (
           <Knowledge />
         ) : screen === "Studio" ? (
           <Studio />
