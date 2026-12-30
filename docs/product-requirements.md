@@ -1,0 +1,2 @@
+# Product scope
+A user must be able to upload and inspect private knowledge, compare versioned retrieval configurations, evaluate with explicit labels, run a bounded search and export or publish a reviewed version. Visitors can run sample queries without an account. Every score and progress event must come from execution. External processing requires explicit provider selection. Public launch requires a verified HTTPS host, auth callbacks, persistent storage, worker recovery and remote API smoke tests. See [current status](progress.md).

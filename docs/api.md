@@ -1,0 +1,24 @@
+# API guide
+
+Open [interactive OpenAPI](http://localhost:8000/docs) on a running instance. The browser uses a local HTTP-only session cookie or a Supabase bearer token. Project requests resolve membership before reading or updating resources. Clients should handle non-2xx responses and inspect the detail field.
+
+## Workflow
+
+- POST /api/demo accepts a query and optional config. It always searches sample data.
+- GET /api/me lists workspaces and projects. POST /api/spaces and /api/spaces/{sid}/projects accept a name.
+- For a project use /api/projects/{pid}. POST /upload with multipart field file, then GET the project to poll queued entries. POST /pipelines with name and config. Only ready versions can be queried via POST /query/{eid}.
+- POST /datasets and /runs create labeled data and experiments. GET /items/{eid} returns detail. POST /cancel/{eid} or /retry/{eid} for eligible jobs.
+- GET /export/{eid} downloads a ZIP. Original documents and provider keys are excluded.
+- POST /deployments takes a pipeline ID, approved=true and a lifetime quota. The key is returned once. POST /deployments/{id}/rotate or /revoke to replace or revoke it. Inspect GET /deployments for usage.
+
+## Query a published version
+
+Supply the endpoint ID and scoped key through environment variables.
+
+```sh
+curl -X POST "http://localhost:8000/v1/deployments/$DEPLOYMENT_ID/query" \
+  -H "Authorization: Bearer $QELVO_KEY" -H "Content-Type: application/json" \
+  -d '{"query":"How many days do I have to return an item?","include_sources":true}'
+```
+
+The response includes answer, sources, context usage, latency and pipeline_version. An invalid key or paused endpoint returns 401. Exhausted quota returns 429. Accepted requests count even if inference fails.
