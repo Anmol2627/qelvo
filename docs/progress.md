@@ -1,5 +1,17 @@
 # Verification ledger
 
+## Local checks · 2026-12-30 · Model answers and evaluation drafts
+
+- Python 3.12 and Node 22. All 19 pytest tests and seven Chromium tests passed on isolated SQLite databases. Ruff lint, formatting, mypy, npm lint and the production build passed.
+- A simulated project provider exercised key connection, model selection, grounded canvas generation and switching back to local extraction. Empty retrieval made no provider call. Request checks covered missing consent, an unavailable model and cross-project access.
+- Generated three local questions from the sample guide. Checked the [evaluation assistant](screens/dataset-assistant.png), review and append, split editing, saving, a simulated model-written question, and fallback for invalid quotes. The browser test also checked the provider flow at 390 pixels.
+- Downloaded and parsed a three-row Ragas JSONL trial export. API tests checked the captured response, reference evidence, retrieved passages, invalid trial number and another project's access. No Ragas score was calculated.
+- Restarted the API and worker. The updated OpenAPI schema included draft consent, evaluation drafting and trial export. The homepage, scripts and stylesheet returned HTTP 200 at localhost port 8000. This supersedes the earlier local-only canvas behavior.
+
+## Hosted checks · 2026-12-30 · Model answers and evaluation drafts
+
+No live model calls, hosted user flows or public deployment checks were performed. Provider tests used isolated simulated responses. No user key or document was used for generation.
+
 ## Local checks · 2026-12-30 · Document studies, canvas and vectors
 
 - Python 3.12.10 and Node 22.19.0. All 18 pytest tests and six Chromium tests passed against isolated SQLite databases. Ruff lint and formatting, mypy, npm lint and the production build passed.

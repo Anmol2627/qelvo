@@ -44,6 +44,7 @@ export type Item = {
   };
 };
 export type Example = {
+  category?: string;
   evidence?: string;
   question: string;
   expected: string;

@@ -233,6 +233,116 @@ def test_document_study():
         assert len(data["trials"]) == 4 and data["best"] is not None
         assert len({t["config"]["model"] for t in data["trials"]}) == 2
         assert all(e["category"] == "synthetic" for e in data["dataset"])
+        report = p + "/runs/" + job + "/ragas/1"
+        assert b.get(other + "/runs/" + job + "/ragas/1").status_code == 404
+        rows = a.get(report).json()
+        assert len(rows) == len(data["dataset"])
+        assert rows[0]["user_input"] == data["dataset"][0]["question"]
+        assert rows[0]["response"] == data["trials"][0]["rows"][0]["answer"]
+        assert rows[0]["reference_contexts"] == [data["dataset"][0]["evidence"]]
+        assert rows[0]["retrieved_contexts"]
+        assert a.get(p + "/runs/" + job + "/ragas/0").status_code == 404
         assert not any(i["kind"] == "pipeline" for i in a.get(p).json())
         assert a.delete(p + "/items/" + eid).is_success
         assert a.get(p + "/items/" + job).status_code == 404
+
+
+def test_evaluation_agent(monkeypatch):
+    import json
+
+    from cryptography.fernet import Fernet
+
+    from qelvo import providers
+
+    rates.clear()
+    calls = []
+
+    def simulate(name, key, body=None):
+        if body is None:
+            return {"data": [{"id": "demo-model"}]}
+        calls.append(body)
+        if body["messages"][0]["content"].startswith("Answer briefly."):
+            data = json.loads(body["messages"][1]["content"])
+            assert data["question"] == "How long does shipping take?"
+            assert len(data["evidence"]) == 1 and "shipping" in data["evidence"][0]
+            return {"choices": [{"message": {"content": "Three business days [1]."}}]}
+        excerpts = json.loads(body["messages"][1]["content"])
+        assert all(set(row) == {"id", "text"} for row in excerpts)
+        rows = [
+            dict(
+                id=0,
+                question="What duration does the policy specify?",
+                answer=excerpts[0]["text"],
+            ),
+            dict(id=1, question="Which date was announced?", answer="invented answer"),
+            dict(id=-1, question="What else?", answer="fabricated"),
+        ]
+        return {"choices": [{"message": {"content": json.dumps(rows)}}]}
+
+    monkeypatch.setenv("QELVO_KEYS", Fernet.generate_key().decode())
+    monkeypatch.setattr(providers, "call", simulate)
+    with TestClient(app) as a, TestClient(app) as b:
+        p = register(a, "generate@example.org")
+        other = register(b, "alt-generate@example.org")
+        passage = b"# Warranty\nThe warranty covers electrical failures for two years.\n# Shipping\nStandard shipping takes three business days.\n# Returns\nUnused products can be returned within 30 days."
+        eid = a.post(p + "/upload", files={"file": ("sample.md", passage)}).json()
+        args = dict(document=eid, count=6)
+        path = p + "/datasets/draft"
+        assert a.post(path, json=args).status_code == 409
+        assert tick()
+        assert b.post(other + "/datasets/draft", json=args).status_code == 404
+        assert a.post(path, json=dict(args, count=13)).status_code == 422
+        local = a.post(path, json=args).json()
+        assert local["sections"] == 3 and len(local["rows"]) == 3
+        assert not calls
+        assert all(
+            r["example"]["evidence"] in passage.decode()
+            and r["example"]["relevant"] == [eid]
+            for r in local["rows"]
+        )
+        assert a.post(
+            p + "/connect", json=dict(name="Groq", key="simulated-only", consent=True)
+        ).is_success
+        options = dict(args, provider="Groq", model="demo-model")
+        assert a.post(path, json=options).status_code == 422
+        assert (
+            a.post(path, json=dict(options, model="foreign", consent=True)).status_code
+            == 409
+        )
+        assert (
+            b.post(
+                other + "/datasets/draft", json=dict(options, consent=True)
+            ).status_code
+            == 404
+        )
+        assert not calls
+        result = a.post(path, json=dict(options, consent=True)).json()
+        assert len(calls) == 1 and result["rows"][0]["source"] == "Groq"
+        assert result["rows"][1]["source"] == "Local"
+        assert "invented answer" not in str(result)
+        preview = dict(
+            documents=[eid],
+            config=dict(provider="Groq", llm="demo-model", k=1),
+            query="How long does shipping take?",
+        )
+        assert a.post(p + "/try", json=preview).status_code == 422
+        assert (
+            b.post(other + "/try", json=dict(preview, consent=True)).status_code == 404
+        )
+        assert len(calls) == 1
+        answer = a.post(p + "/try", json=dict(preview, consent=True)).json()
+        assert (
+            answer["answer"] == "Three business days [1]."
+            and answer["generation_ms"] >= 0
+        )
+        assert len(calls) == 2
+        no_hits = dict(
+            preview, consent=True, config=dict(preview["config"], threshold=1)
+        )
+        assert a.post(p + "/try", json=no_hits).json()["sources"] == []
+        assert len(calls) == 2
+        assert not any(i["kind"] == "dataset" for i in a.get(p).json())
+        examples = [row["example"] for row in result["rows"]]
+        assert a.post(
+            p + "/datasets", json=dict(name="Reviewed", examples=examples)
+        ).is_success

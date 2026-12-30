@@ -134,4 +134,37 @@ test("two versions answer the same question and preserve their settings", async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await button("Lab").click();
+  await button("Generate questions").click();
+  await expect(page.locator(".questionDraft")).toHaveCount(3);
+  await page
+    .locator(".assistantPanel")
+    .screenshot({ path: "docs/screens/dataset-assistant.png" });
+  await button("Add 3 to draft").click();
+  await expect(page.getByLabel("Expected answer")).toHaveCount(3);
+  await page
+    .getByRole("combobox", { name: "Split", exact: true })
+    .last()
+    .selectOption("test");
+  await button("Save dataset").click();
+  await expect(page.getByText("Dataset saved", { exact: true })).toBeVisible();
+  await button("Inspect questions").click();
+  await page.getByText("Trial 1 · results and configuration").click();
+  const ragas = page.waitForEvent("download");
+  await button("Export Ragas JSONL").click();
+  const rows = await (await ragas).createReadStream();
+  let lines = "";
+  for await (const chunk of rows) lines += chunk.toString();
+  expect(
+    lines
+      .trim()
+      .split("\n")
+      .map((row) => JSON.parse(row)),
+  ).toHaveLength(3);
+  await page.getByText("Trial 1 · results and configuration").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
 });

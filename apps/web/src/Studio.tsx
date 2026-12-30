@@ -416,7 +416,7 @@ export function Studio() {
                   {num("Top K", "k", 1, 20)}
                   {num("Candidates", "candidates", c.k, 100)}
                   {num("Dense weight / MMR relevance", "alpha", 0, 1, 0.05)}
-                  {num("Score threshold", "threshold", -1, 10, 0.001)}
+                  {num("Score threshold", "threshold", -1, 1, 0.001)}
                   {num("Context token limit", "budget", 16, 6000)}
                   {opts("Filter by source · blank for all", "source", [
                     "",

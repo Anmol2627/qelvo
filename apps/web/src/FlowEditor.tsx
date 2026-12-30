@@ -65,7 +65,25 @@ export function FlowEditor({
   close: () => void;
   children: ReactNode;
 }) {
-  const { config: c, base, error, note, busy, selection } = useProject();
+  const {
+    config: c,
+    base,
+    error,
+    note,
+    busy,
+    selection,
+    items,
+    setConfig,
+  } = useProject();
+  const connected = items.filter((i) => i.kind === "provider");
+  const external = c.provider !== "Extractive";
+  const models = connected.flatMap((p) =>
+    p.data.models.map((llm) => ({ provider: p.name, llm })),
+  );
+  const modelIndex = models.findIndex(
+    (m) => m.provider === c.provider && m.llm === c.llm,
+  );
+  const available = !external || modelIndex !== -1;
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const inspector = useRef<HTMLElement>(null);
@@ -151,6 +169,7 @@ export function FlowEditor({
     try {
       const result = await api<Preview>(base + "/try", {
         config: c,
+        consent: external,
         documents,
         query,
       });
@@ -367,9 +386,42 @@ export function FlowEditor({
             className="flowTest"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!testing) void run();
+              if (!testing && available && valid && query.trim()) void run();
             }}
           >
+            {(connected.length > 0 || external) && (
+              <div className="flowModel">
+                <label>
+                  Answer with
+                  <select
+                    aria-label="Canvas answer model"
+                    disabled={testing}
+                    value={available ? modelIndex : -2}
+                    onChange={(e) => {
+                      const m = models[Number(e.target.value)];
+                      setConfig({
+                        ...c,
+                        provider: m?.provider || "Extractive",
+                        llm: m?.llm || "",
+                      });
+                      report("");
+                    }}
+                  >
+                    <option value={-1}>Local extraction</option>
+                    {!available && (
+                      <option disabled value={-2}>
+                        Reconnect {c.provider} in Settings
+                      </option>
+                    )}
+                    {models.map((m, i) => (
+                      <option key={i} value={i}>
+                        {m.provider} · {m.llm}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="row">
               <input
                 aria-label="Test question"
@@ -380,16 +432,26 @@ export function FlowEditor({
               />
               <button
                 className="primary"
-                disabled={testing || !query.trim() || !valid}
+                disabled={testing || !query.trim() || !valid || !available}
               >
                 <Play size={15} />
-                {testing ? "Testing…" : "Test draft"}
+                {testing
+                  ? "Testing…"
+                  : external
+                    ? "Ask " + c.provider
+                    : "Test draft"}
               </button>
             </div>
             <small>
               {!valid
                 ? "Select processed files in the Documents node."
-                : "Local extractive preview · up to 12,000 tokens · no provider calls or saved index"}
+                : external
+                  ? "Ask " +
+                    c.provider +
+                    " sends the prompt, question and retrieved passages to " +
+                    c.provider +
+                    ". Charges may apply."
+                  : "Local extractive preview · up to 12,000 tokens · no provider calls or saved index"}
             </small>
             {issue && <p role="alert">{issue}</p>}
           </form>
@@ -412,11 +474,22 @@ export function FlowEditor({
           {note && !(answer && current) && <p role="status">{note}</p>}
           {answer && current ? (
             <div className="flowResult">
-              <span className="flowTag">Local extraction</span>
+              <span className="flowTag">
+                {current.generation_ms != null
+                  ? c.provider + " · " + c.llm
+                  : external
+                    ? "No matching passages · no request sent"
+                    : "Local extraction"}
+              </span>
               <p>{current.answer}</p>
               <small>
                 {current.chunk_count} chunks · {current.index_ms.toFixed(1)} ms
                 to index · {current.latency_ms.toFixed(1)} ms to query
+                {current.generation_ms != null &&
+                  " · " + current.generation_ms.toFixed(1) + " ms generation"}
+                {current.usage?.total_tokens
+                  ? " · " + current.usage.total_tokens + " provider tokens"
+                  : ""}
               </small>
               <h4>{current.sources.length} retrieved passages</h4>
               {current.sources.map((hit, i) => (

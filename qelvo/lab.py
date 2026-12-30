@@ -18,6 +18,7 @@ from models import MODELS
 from .auth import Name, project, session
 from .db import Entry, Project
 from .engine import terms
+from .evaluation_draft import DraftRequest, prepare
 from .insights import overview, probes
 from .metrics import Example, aggregate, normalized, score
 from .service import Config, build, corpus, load_index, resource, save
@@ -27,6 +28,16 @@ router = APIRouter(prefix="/api/projects/{pid}")
 
 class Dataset(Name):
     examples: list[Example] = Field(min_length=1, max_length=100)
+
+
+@router.post("/datasets/draft")
+def draft_examples(
+    body: DraftRequest, p: Project = Depends(project), db: Session = Depends(session)
+) -> dict:
+    doc = resource(db, p.id, body.document, "document")
+    if doc.state != "ready":
+        raise HTTPException(409, "Wait for document processing to finish")
+    return prepare(db, doc, body)
 
 
 @router.post("/datasets/preview")
@@ -402,6 +413,7 @@ def evaluate(db: Session, item: Entry, cfg: Config, test: bool = False) -> dict:
                 question=ex.question,
                 answer=result["answer"],
                 sources=[s["document"] for s in result["sources"]],
+                context_indices=[s["index"] for s in result["sources"]],
                 scores=score(result, ex, cfg.k),
             )
         )
@@ -412,6 +424,38 @@ def evaluate(db: Session, item: Entry, cfg: Config, test: bool = False) -> dict:
         rows=rows,
         metrics=aggregate(rows),
     )
+
+
+@router.get("/runs/{eid}/ragas/{number}")
+def ragas_rows(
+    eid: str, number: int, p: Project = Depends(project), db: Session = Depends(session)
+) -> list[dict]:
+    """Reconstruct the actual contexts, including parent text, from the trial snapshot."""
+    run = resource(db, p.id, eid, "run").data
+    if not 1 <= number <= len(run["trials"]):
+        raise HTTPException(404, "Trial not found")
+    trial = run["trials"][number - 1]
+    if any("context_indices" not in row for row in trial["rows"]):
+        raise HTTPException(
+            409, "Replay this older experiment to capture retrieved contexts."
+        )
+    chunks = resource(db, p.id, trial["index"], "index").data["chunks"]
+    examples = [e for e in run["dataset"] if e["split"] != "test"]
+    samples = []
+    for ex, row in zip(examples, trial["rows"], strict=True):
+        contexts = [
+            chunks[i].get("parent", chunks[i]["text"]) for i in row["context_indices"]
+        ]
+        samples.append(
+            dict(
+                user_input=row["question"],
+                response=row["answer"],
+                retrieved_contexts=contexts,
+                reference=ex["expected"] or None,
+                reference_contexts=[ex["evidence"]] if ex.get("evidence") else None,
+            )
+        )
+    return samples
 
 
 def step(db: Session, item: Entry) -> bool:

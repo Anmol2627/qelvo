@@ -23,7 +23,9 @@ For Docker, copy `.env.example` to `.env` only on a new checkout, then use `dock
 
 ## First experiment
 
-Open **Studio → Open canvas** to [edit the full pipeline](docs/screens/canvas.png) and test an unsaved configuration with a local, cited answer. The sun and moon buttons switch between the default dark theme and [light theme](docs/screens/canvas-light.png). After indexing, **Versions → Inspect chunks** opens the [vector inspector](docs/experiments.md#see-the-embeddings).
+Open **Studio → Open canvas** to [edit the full pipeline](docs/screens/canvas.png) and test an unsaved configuration with local extraction or a model connected in Settings. Check **Answer with** before sending a question. The sun and moon buttons switch between the default dark theme and [light theme](docs/screens/canvas-light.png). After indexing, **Versions → Inspect chunks** opens the [vector inspector](docs/experiments.md#see-the-embeddings).
+
+In **Lab**, [draft evaluation questions](docs/experiments.md#draft-evaluation-questions) from document analysis, review the evidence and save selected rows. Connect a project key to have a model write questions. You can also [export a trial for Ragas](docs/experiments.md#export-a-trial-for-ragas). Qelvo scores trials locally.
 
 For an automatic starting point, upload a document under **Knowledge**. Review the [key excerpts](docs/screens/overview.png), then choose **Find a pipeline**. [Autopilot](docs/experiments.md#explore-one-file-with-autopilot) compares up to four configurations locally. Check the recommendation against your own questions before relying on it.
 

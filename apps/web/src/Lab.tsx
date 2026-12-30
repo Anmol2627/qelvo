@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { useProject, title, type Example, type Item } from "./project";
 import { api, download, type Config } from "./client";
 import { Select } from "./main";
+import { DatasetAssistant } from "./DatasetAssistant";
 
 function variants(c: Config, field: string): Config[] {
   const options: Record<string, (string | number | boolean)[]> = {
@@ -83,6 +84,23 @@ export function Lab({ draft }: { draft: Example }) {
   }
   return (
     <>
+      <DatasetAssistant
+        rows={rows}
+        append={(generated) => {
+          const keep = rows.filter(
+            (r) =>
+              r.question.trim() ||
+              r.expected ||
+              r.evidence ||
+              r.relevant.length,
+          );
+          R([...keep, ...generated]);
+          if (editor.current) {
+            editor.current.open = true;
+            editor.current.scrollIntoView({ block: "start" });
+          }
+        }}
+      />
       <details
         ref={editor}
         className="panel"
@@ -102,6 +120,9 @@ export function Lab({ draft }: { draft: Example }) {
           <div className="fields" key={i}>
             <label>
               Question {i + 1}
+              {r.category?.startsWith("synthetic/") && (
+                <small>Drafted with {r.category.slice(10)}</small>
+              )}
               <input
                 value={r.question}
                 onChange={(e) => edit(i, "question", e.target.value)}
@@ -702,6 +723,27 @@ function Report({ run }: { run: Item }) {
         detail.data.trials.map((t, i) => (
           <details key={i}>
             <summary>Trial {i + 1} · results and configuration</summary>
+            <button
+              disabled={busy}
+              onClick={() =>
+                act(async () => {
+                  const samples = await api<unknown[]>(
+                    base + "/runs/" + run.id + "/ragas/" + (i + 1),
+                  );
+                  download(
+                    "ragas-trial-" + (i + 1) + ".jsonl",
+                    samples.map((row) => JSON.stringify(row)).join("\n") + "\n",
+                  );
+                })
+              }
+            >
+              Export Ragas JSONL
+            </button>
+            <p>
+              Includes responses, retrieved text and reference labels for
+              development and validation questions. Run Ragas separately to
+              score these rows.
+            </p>
             <pre>{JSON.stringify(t, null, 2)}</pre>
           </details>
         ))}

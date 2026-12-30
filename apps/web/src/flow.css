@@ -215,6 +215,28 @@ body:has(.flowEditor[open]) {
   gap: 10px;
   flex-wrap: nowrap;
 }
+.work .flowModel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  margin: 0 0 10px;
+}
+.work .flowModel select {
+  width: auto;
+  max-width: min(66%, 420px);
+  min-width: 0;
+  padding: 6px;
+  margin: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+.flowResult .flowTag {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .work .flowTest input {
   flex: 1;
   min-width: 0;

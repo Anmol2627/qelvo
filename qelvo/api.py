@@ -19,7 +19,7 @@ from fastapi import (
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session as DB
 
@@ -241,6 +241,7 @@ def selected_documents(ids: list[str], cfg: Config, p: Project, db: DB) -> list[
 
 
 class DraftQuery(BaseModel):
+    consent: StrictBool = False
     documents: list[str] = Field(min_length=1, max_length=20)
     config: Config
     query: str = Field(min_length=1, max_length=800, pattern=r"\S")
@@ -250,9 +251,14 @@ class DraftQuery(BaseModel):
 def try_pipeline(
     body: DraftQuery, p: Project = Depends(project), db: DB = Depends(session)
 ) -> dict:
-    """Run the unsaved graph in memory with local extraction only."""
-    cfg = body.config.model_copy(update={"provider": "Extractive", "llm": ""})
+    """Preview the draft in memory. External generation requires an explicit request."""
+    cfg = body.config
     docs = selected_documents(body.documents, cfg, p, db)
+    if cfg.provider != "Extractive" and not body.consent:
+        raise HTTPException(
+            422,
+            "Confirm sending the question and retrieved text to the selected provider.",
+        )
     if sum(d.data["profile"]["tokens"] for d in docs) > 12000:
         raise HTTPException(
             422,
@@ -263,13 +269,12 @@ def try_pipeline(
     try:
         index = Index.build(sections, cfg)
         elapsed = (time.perf_counter() - start) * 1000
-        return dict(
-            index_ms=elapsed,
-            chunk_count=len(index.chunks),
-            **index.query(body.query, cfg),
-        )
+        result = index.query(body.query, cfg)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    if cfg.provider != "Extractive" and result["sources"]:
+        providers.generate(db, p.id, cfg, result)
+    return dict(index_ms=elapsed, chunk_count=len(index.chunks), **result)
 
 
 @routes.post("/pipelines")

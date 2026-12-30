@@ -151,7 +151,7 @@ def complete(key: str, cfg: Config, result: dict) -> None:
         answer = data["choices"][0]["message"]["content"]
     except (IndexError, KeyError, TypeError) as exc:
         raise HTTPException(502, "Invalid provider response") from exc
-    if not answer:
+    if not isinstance(answer, str) or not answer.strip():
         raise HTTPException(502, "Empty provider response")
     ms = (time.perf_counter() - t) * 1000
     result.update(
@@ -162,15 +162,17 @@ def complete(key: str, cfg: Config, result: dict) -> None:
     )
 
 
-def generate(db: Session, pid: str, cfg: Config, result: dict) -> None:
+def project_key(db: Session, pid: str, provider: str, model: str) -> str:
     for item in entries(db, pid, "provider"):
-        if item.name == cfg.provider and cfg.llm in item.data["models"]:
+        if item.name == provider and model in item.data["models"]:
             try:
-                key = vault().decrypt(item.data["secret"]).decode()
+                return vault().decrypt(item.data["secret"]).decode()
             except InvalidToken as exc:
                 raise HTTPException(
                     503, "Reconnect provider or restore encryption key"
                 ) from exc
-            complete(key, cfg, result)
-            return
     raise HTTPException(409, "Reconnect the selected provider and model")
+
+
+def generate(db: Session, pid: str, cfg: Config, result: dict) -> None:
+    complete(project_key(db, pid, cfg.provider, cfg.llm), cfg, result)

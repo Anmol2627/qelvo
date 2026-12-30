@@ -6,7 +6,9 @@ Use the left sidebar to change projects or open a section. Collapse the sidebar 
 
 Choose **Studio → Open canvas** to open the [visual editor](screens/canvas.png). Select Documents to choose file versions. The upper path splits and embeds the documents. The question enters Retrieval on the lower path, where it meets the index. Select a stage to change its settings. Drag the background to pan, drag individual nodes to reposition them, or reset the view with the fit control. Connections reflect the engine's execution order.
 
-Type a question and choose **Test draft**. Qelvo builds a temporary index and shows the answer, source text, scores and timings. This preview runs local extraction on up to 12,000 tokens, even when the saved pipeline would use a connected provider. No provider is called. Changing the question, source selection or configuration hides stale results. Choose **Done** to keep editing the same draft in Studio. Use **Save & index** for larger inputs, persistent versions and provider-backed queries in Playground.
+The preview builds a temporary index of up to 12,000 tokens. Connect a project key in **Settings** to enable model answers. A fresh canvas selects the first available project model. Loaded versions and existing drafts retain their configuration. Check **Answer with** or select the **Generation** node to change the provider, model or prompt. The choice also updates the Studio draft.
+
+With local extraction selected, **Test draft** uses only the local engine. With a connected model selected, **Ask** sends your prompt, question and retrieved passages to that provider. Charges may apply. An empty retrieval skips generation. The result shows the answer, passages, scores and timing. Changing the question, source selection or configuration hides stale results. Choose **Done** to keep editing the same draft in Studio. Use **Save & index** for larger inputs and persistent versions.
 
 The sun and moon buttons switch the default dark theme and the light theme. Qelvo stores the choice in this browser.
 
@@ -27,6 +29,20 @@ Choose **Find a pipeline** to run a local experiment on the selected file versio
 The winner has the highest mean reciprocal rank (MRR) among configurations within the latency budget. When scores tie, Qelvo favors lower P95 latency. A short document can fit entirely into one chunk and give every configuration the same score. Synthetic queries can overlap heavily with the passage wording. Treat this as a starting point and test with independent questions in Lab.
 
 Open **Why this result?** for decisions and target passages. **Review in Studio** pins the file version and loads the selected configuration into the editor. **Save & index** creates a pipeline version. Publication is a separate action.
+
+## Draft evaluation questions
+
+In **Lab → Evaluation assistant**, choose one processed file version and request 1–12 questions. The [assistant](screens/dataset-assistant.png) combines the document overview with a sample of sections. It embeds up to 48 candidate passages using local MiniLM. Each selection prioritizes uncovered sections and passages dissimilar to those already chosen. Very short or repetitive inputs may yield fewer questions.
+
+Choose a connected project model and confirm sharing to have it write questions. One request sends only numbered passages to the selected provider. The model sees up to 420 characters per passage. Its answer must be an exact span of the corresponding passage. Invalid or missing rows use labeled local templates. A provider request failure is displayed for review. Local templates also work without any API key and use English question patterns.
+
+Check the proposed question, answer, page and evidence. An exact quote can still be an incorrect answer to the question. Select the rows you want, then **Add to draft**. Repeat with another document if needed. Qelvo skips duplicate questions already in the editor. Edit the labels and splits before **Save dataset**. Synthetic examples start in development. Keep independent human-written examples for the final test when possible.
+
+## Export a trial for Ragas
+
+Choose **Inspect questions** on a Lab run, expand a trial and choose **Export Ragas JSONL**. Each line uses the [Ragas single-turn schema](https://docs.ragas.io/en/latest/references/evaluation_schema/) with `user_input`, `response`, `retrieved_contexts`, `reference` and `reference_contexts`. Missing reference labels are null. The file includes document text. Keep it private. Development and validation rows are included. Held-out test rows are excluded. Replay older runs to capture the passage indices required for this export.
+
+Qelvo uses its own local metrics during experiments. The export does not run a Ragas judge. Lab trials use local extractive responses, so their exported answers may differ from connected-model canvas answers. A judge configured outside Qelvo can incur costs or send data to another service.
 
 ## From document to trial
 

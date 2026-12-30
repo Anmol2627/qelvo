@@ -13,7 +13,7 @@ import {
   Sparkles,
   Workflow,
 } from "lucide-react";
-import { api, type Hit } from "./client";
+import { api, settings, type Hit } from "./client";
 import { useProject, type Item, title } from "./project";
 import "./builder.css";
 import { FlowEditor } from "./FlowEditor";
@@ -450,7 +450,7 @@ export function Builder({
   validate: (s: string) => Promise<void>;
   children: ReactNode;
 }) {
-  const { config, act, busy, docs, selection } = useProject();
+  const { config, act, busy, docs, selection, items, setConfig } = useProject();
   const [expanded, expand] = useState(false);
   const selected = activeDocs(docs, selection);
   const original = JSON.stringify(config, null, 2);
@@ -478,7 +478,18 @@ export function Builder({
           <button
             className="openFlow"
             aria-label="Expand canvas"
-            onClick={() => expand(true)}
+            onClick={() => {
+              const provider = items.find(
+                (item) => item.kind === "provider" && item.data.models.length,
+              );
+              if (config === settings.config && provider)
+                setConfig({
+                  ...config,
+                  provider: provider.name,
+                  llm: provider.data.models[0],
+                });
+              expand(true);
+            }}
           >
             <Maximize2 size={15} />
             Open canvas
