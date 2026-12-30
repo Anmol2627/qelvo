@@ -40,9 +40,20 @@ export type Result = {
   latency_ms: number;
   context_tokens: number;
   retrieval_ms: number;
+  rerank_ms: number;
+  generation_ms?: number;
   sources: Hit[];
-  trace: Record<string, unknown>[];
-  passes: Record<string, unknown>[];
+  trace: {
+    index: number;
+    name: string;
+    page: number;
+    rank: number;
+    initial: number;
+    score: number;
+    selected: boolean;
+    cross_score: number | null;
+  }[];
+  passes: { query: string; strategy: string; best: number }[];
   cost: number | null;
   usage?: { total_tokens?: number };
 };
@@ -76,7 +87,10 @@ export async function api<T = string>(
       (await res.json().catch(() => null))?.detail ||
         "Request failed (" + res.status + ")",
     );
-  if (res.headers.get("content-type")?.includes("zip"))
+  if (
+    res.headers.has("content-disposition") ||
+    res.headers.get("content-type")?.includes("zip")
+  )
     return (await res.blob()) as T;
   return res.json();
 }

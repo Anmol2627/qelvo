@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useRef,
+  type ReactNode,
+} from "react";
 import {
   Database,
   Workflow,
@@ -6,22 +12,55 @@ import {
   FlaskConical,
   Rocket,
   Settings2,
+  ChevronRight,
+  PanelLeft,
+  Menu,
+  X,
+  ArrowUpRight,
+  BookOpen,
+  Folder,
 } from "lucide-react";
+import { Brand } from "./main";
 import { api, settings } from "./client";
 import { projectContext, type Item, type Example } from "./project";
 import { Studio, Knowledge, Playground } from "./Studio";
 import { Lab } from "./Lab";
 import { Deploy, Settings } from "./Manage";
 import "./workspace.css";
+import "./shell.css";
 export function ProjectView({
   id,
   space,
   name,
+  account,
+  switcher,
+  workspace,
+  errorMessage,
 }: {
   id: string;
   space: string;
   name: string;
+  account: ReactNode;
+  switcher: ReactNode;
+  workspace: string;
+  errorMessage: string;
 }) {
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [mobileView, mobileChanged] = useState(
+    () => matchMedia("(max-width:960px)").matches,
+  );
+  useEffect(() => {
+    const breakpoint = matchMedia("(max-width:960px)");
+    const update = () => {
+      drawer.current?.close();
+      mobileChanged(breakpoint.matches);
+    };
+    breakpoint.addEventListener("change", update);
+    return () => breakpoint.removeEventListener("change", update);
+  }, []);
+  const [collapsed, collapse] = useState(
+    () => localStorage.getItem("qelvo.collapsed") === "yes",
+  );
   const base = "/api/projects/" + id;
   const [items, set] = useState<Item[]>([]),
     [screen, selectTab] = useState(
@@ -42,6 +81,7 @@ export function ProjectView({
       answerable: true,
     });
   const tab = (next: string) => {
+    drawer.current?.close();
     selectTab(next);
     sessionStorage.setItem("view." + id, next);
     window.scrollTo(0, 0);
@@ -109,6 +149,68 @@ export function ProjectView({
     "Settings",
   ];
   const icons = [Database, Workflow, Terminal, FlaskConical, Rocket, Settings2];
+  const counts = [
+    docs.length,
+    pipes.length,
+    0,
+    items.filter((i) => i.kind === "run").length,
+    0,
+    0,
+  ];
+  const navigation = (mobile: boolean) => (
+    <>
+      <div className="railBrand">
+        <Brand />
+        {mobile && (
+          <button
+            aria-label="Close navigation"
+            onClick={() => drawer.current?.close()}
+          >
+            <X size={18} />
+          </button>
+        )}
+      </div>
+      <div
+        className="switcherBox"
+        onClick={(e) => {
+          if ((e.target as Element).closest("button")) drawer.current?.close();
+        }}
+      >
+        {switcher}
+      </div>
+      <nav className="railNav" aria-label="Project sections">
+        {tabs.map((t, i) => {
+          const Icon = icons[i];
+          return (
+            <button
+              key={t}
+              aria-label={t}
+              title={t}
+              aria-current={screen === t ? "page" : undefined}
+              onClick={() => {
+                if (t === "Playground") query("");
+                tab(t);
+                E("");
+                N("");
+              }}
+            >
+              <Icon size={18} />
+              <span>{t}</span>
+              {counts[i] > 0 && <small>{counts[i]}</small>}
+            </button>
+          );
+        })}
+      </nav>
+      <div className="railFoot">
+        <a href="/docs" target="_blank" rel="noreferrer" title="API reference">
+          <BookOpen size={17} />
+          <span>API reference</span>
+          <ArrowUpRight size={14} />
+        </a>
+        {account}
+      </div>
+    </>
+  );
   return (
     <projectContext.Provider
       value={{
@@ -130,79 +232,107 @@ export function ProjectView({
         refresh,
       }}
     >
-      <div className="work">
-        <div className="row tabs">
-          {tabs.map((t, i) => {
-            const Icon = icons[i];
-            return (
-              <button
-                key={t}
-                aria-current={screen === t ? "page" : undefined}
-                className={screen === t ? "active" : ""}
-                onClick={() => {
-                  if (t === "Playground") query("");
-                  tab(t);
-                  E("");
-                  N("");
+      <div className={collapsed ? "shell compact" : "shell"}>
+        {!mobileView && <aside className="rail">{navigation(false)}</aside>}
+        <dialog
+          className="drawer"
+          ref={drawer}
+          aria-label="Workspace navigation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) drawer.current?.close();
+          }}
+        >
+          {mobileView && <div className="rail">{navigation(true)}</div>}
+        </dialog>
+        <div className="desk">
+          <header className="crumb">
+            <button
+              className="desktopToggle"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => {
+                localStorage.setItem(
+                  "qelvo.collapsed",
+                  collapsed ? "no" : "yes",
+                );
+                collapse(!collapsed);
+              }}
+            >
+              <PanelLeft size={18} />
+            </button>
+            <button
+              className="mobileToggle"
+              aria-label="Open navigation"
+              onClick={() => drawer.current?.showModal()}
+            >
+              <Menu size={20} />
+            </button>
+            <Folder size={15} />
+            <span>{workspace}</span>
+            <ChevronRight size={14} />
+            <span>{name}</span>
+            <ChevronRight size={14} />
+            <strong>{screen}</strong>
+            <small>
+              {pending
+                ? pending + (pending === 1 ? " active job" : " active jobs")
+                : docs.length +
+                  (docs.length === 1 ? " file" : " files") +
+                  " · " +
+                  pipes.length +
+                  " indexed"}
+            </small>
+          </header>
+          <main className="work">
+            {errorMessage && <p role="alert">{errorMessage}</p>}
+            <div className="row pagetitle">
+              <h2>{screen}</h2>
+            </div>
+            <p className="subtitle">
+              {
+                [
+                  "Add source documents to " +
+                    name +
+                    " and verify the extracted text.",
+                  "Choose how your pipeline splits, indexes and retrieves evidence.",
+                  "Test the same question against saved pipeline versions.",
+                  "Measure retrieval quality on labeled questions and optimize your pipeline.",
+                  "Publish a selected version and monitor its usage.",
+                  "Manage provider credentials and workspace access.",
+                ][tabs.indexOf(screen)]
+              }
+            </p>
+            {(pending > 0 || busy) && (
+              <p role="status">
+                {busy
+                  ? "Working…"
+                  : pending + " active jobs · updates automatically"}
+              </p>
+            )}
+            {error && <p role="alert">{error}</p>}
+            {note && <p role="status">{note}</p>}
+            {loading ? (
+              <p role="status">Loading project…</p>
+            ) : screen === "Knowledge" ? (
+              <Knowledge />
+            ) : screen === "Studio" ? (
+              <Studio />
+            ) : screen === "Playground" ? (
+              <Playground
+                save={(question, id) => {
+                  D({ ...draft, question, relevant: id ? [id] : [] });
+                  tab("Lab");
                 }}
-              >
-                <Icon size={16} />
-                {t}
-              </button>
-            );
-          })}
+              />
+            ) : screen === "Lab" ? (
+              <Lab draft={draft} />
+            ) : screen === "Deploy" ? (
+              <Deploy />
+            ) : (
+              <Settings />
+            )}
+          </main>
         </div>
-        <div className="row pagetitle">
-          <h2>{screen}</h2>
-          <span className="spacer" />
-          <small>
-            {docs.length} {docs.length === 1 ? "file" : "files"} ·{" "}
-            {pipes.length} indexed
-          </small>
-        </div>
-        <p className="subtitle">
-          {
-            [
-              "Add source documents to " +
-                name +
-                " and verify the extracted text.",
-              "Choose how your pipeline splits, indexes and retrieves evidence.",
-              "Test the same question against saved pipeline versions.",
-              "Measure retrieval quality on labeled questions and optimize your pipeline.",
-              "Publish a selected version and monitor its usage.",
-              "Manage provider credentials and workspace access.",
-            ][tabs.indexOf(screen)]
-          }
-        </p>
-        {(pending > 0 || busy) && (
-          <p role="status">
-            {busy
-              ? "Working…"
-              : pending + " active jobs · updates automatically"}
-          </p>
-        )}
-        {error && <p role="alert">{error}</p>}
-        {note && <p role="status">{note}</p>}
-        {loading ? (
-          <p role="status">Loading project…</p>
-        ) : screen === "Knowledge" ? (
-          <Knowledge />
-        ) : screen === "Studio" ? (
-          <Studio />
-        ) : screen === "Playground" ? (
-          <Playground
-            save={(question, id) => {
-              D({ ...draft, question, relevant: id ? [id] : [] });
-              tab("Lab");
-            }}
-          />
-        ) : screen === "Lab" ? (
-          <Lab draft={draft} />
-        ) : screen === "Deploy" ? (
-          <Deploy />
-        ) : (
-          <Settings />
-        )}
       </div>
     </projectContext.Provider>
   );

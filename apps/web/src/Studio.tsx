@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Download,
+  FileCode2,
+  Notebook,
+  Package,
+  X,
   ChevronRight,
   FileText,
   UploadCloud,
@@ -563,19 +567,7 @@ export function Studio() {
                   >
                     <Play size={14} /> Query
                   </button>
-                  <button
-                    onClick={() =>
-                      act(async () =>
-                        download(
-                          "qelvo.zip",
-                          await api<Blob>(base + "/export/" + v.id),
-                        ),
-                      )
-                    }
-                  >
-                    <Download size={14} />
-                    Export
-                  </button>
+                  <ExportPipeline version={v} />
                 </>
               )}
               {v.state === "failed" && (
@@ -593,6 +585,98 @@ export function Studio() {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+function ExportPipeline({ version }: { version: Item }) {
+  const { base } = useProject();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const ref = useRef<HTMLDialogElement>(null);
+  const choices = [
+    {
+      ext: "py",
+      label: "Python script",
+      icon: FileCode2,
+      detail: "Run the full pipeline from your terminal with uv.",
+    },
+    {
+      ext: "ipynb",
+      label: "Jupyter notebook",
+      icon: Notebook,
+      detail:
+        "Step through parsing, embeddings and retrieval in editable cells.",
+    },
+    {
+      ext: "zip",
+      label: "FastAPI project",
+      icon: Package,
+      detail: "Serve the pipeline with Python or Docker.",
+    },
+  ];
+  async function get(ext: string) {
+    setPending(true);
+    setError("");
+    try {
+      const blob = await api<Blob>(
+        base + "/export/" + version.id + "?format=" + ext,
+      );
+      download("qelvo-v" + version.data.version + "." + ext, blob);
+      ref.current?.close();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <>
+      <button
+        onClick={() => {
+          setError("");
+          ref.current?.showModal();
+        }}
+      >
+        <Download size={15} />
+        Export
+      </button>
+      <dialog aria-label="Export pipeline" className="exportDialog" ref={ref}>
+        <div className="row">
+          <h3>Export pipeline</h3>
+          <span className="spacer" />
+          <button
+            aria-label="Close export"
+            onClick={() => ref.current?.close()}
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <p>
+          {title(version)} · {version.data.config.model} ·{" "}
+          {version.data.config.retrieval}
+        </p>
+        {choices.map(({ ext, label, detail, icon: Icon }) => (
+          <button
+            disabled={pending}
+            className="exportChoice"
+            key={ext}
+            onClick={() => get(ext)}
+          >
+            <Icon size={22} />
+            <span>
+              {label}
+              <small>{detail}</small>
+            </span>
+            <code>.{ext}</code>
+          </button>
+        ))}
+        <p>
+          Includes configuration, prompt and source filenames. Supply the
+          original files and any provider key locally. Model weights download on
+          first use.
+        </p>
+        {error && <p role="alert">{error}</p>}
+      </dialog>
     </>
   );
 }
@@ -635,6 +719,11 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
             </label>
           ))}
         </div>
+        {ids.length > 1 && (
+          <Differences
+            choices={ids.flatMap((id) => pipes.filter((p) => p.id === id))}
+          />
+        )}
         {pipes.some(
           (p) => ids.includes(p.id) && p.data.config.provider !== "Extractive",
         ) && (
@@ -723,21 +812,14 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
                 {r.sources.map((s, i) => (
                   <details key={i}>
                     <summary>
-                      [{i + 1}] {s.name} · p. {s.page} · {s.score.toFixed(3)}
+                      [{i + 1}] {s.name} ·{" "}
+                      {s.heading?.replace(/^#+\s*/, "") || "p. " + s.page} ·{" "}
+                      {s.score.toFixed(3)}
                     </summary>
                     <pre>{s.text}</pre>
                   </details>
                 ))}
-                <details>
-                  <summary>Retrieval trace</summary>
-                  <pre>
-                    {JSON.stringify(
-                      { passes: r.passes, candidates: r.trace, usage: r.usage },
-                      null,
-                      2,
-                    )}
-                  </pre>
-                </details>
+                <Trace result={r} />
                 <button
                   onClick={() => save(r.query, r.sources[0]?.document || "")}
                 >
@@ -749,5 +831,157 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
         ))}
       </div>
     </>
+  );
+}
+
+function Differences({ choices }: { choices: Item[] }) {
+  const { docs } = useProject();
+  if (choices.length < 2) return null;
+  const configs = choices.map((p) => p.data.config);
+  const fields = (Object.keys(configs[0]) as (keyof Config)[]).filter((key) =>
+    configs.some((c) => c[key] !== configs[0][key]),
+  );
+  const differentFiles = choices.some(
+    (p) => p.data.documents.join() !== choices[0].data.documents.join(),
+  );
+  return (
+    <>
+      {differentFiles && (
+        <p className="advice">
+          These versions use different source snapshots. Check the files before
+          comparing answer quality.
+        </p>
+      )}
+      <details className="versionDiff">
+        <summary>
+          Compare settings · {fields.length}{" "}
+          {fields.length === 1 ? "difference" : "differences"}
+        </summary>
+        <div className="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Setting</th>
+                {choices.map((p) => (
+                  <th key={p.id}>{title(p)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {fields.map((field) => (
+                <tr key={field}>
+                  <th>{field.replaceAll("_", " ")}</th>
+                  {choices.map((p) => (
+                    <td key={p.id}>{String(p.data.config[field]) || "—"}</td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th>Sources</th>
+                {choices.map((p) => (
+                  <td key={p.id}>
+                    {p.data.documents
+                      .map((id) => {
+                        const doc = docs.find((d) => d.id === id);
+                        return doc ? title(doc) : "Unavailable";
+                      })
+                      .join(", ")}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
+  );
+}
+
+function Trace({ result: r }: { result: Result }) {
+  const other = Math.max(
+    0,
+    r.latency_ms - r.retrieval_ms - r.rerank_ms - (r.generation_ms || 0),
+  );
+  const stages = [
+    { name: "Search", ms: r.retrieval_ms },
+    { name: "Rerank", ms: r.rerank_ms },
+    { name: "Context & extraction", ms: other },
+    ...(r.generation_ms === undefined
+      ? []
+      : [{ name: "Provider", ms: r.generation_ms }]),
+  ];
+  return (
+    <details className="traceView">
+      <summary>Retrieval trace</summary>
+      <h4>Execution time</h4>
+      <div className="timingBar" aria-hidden="true">
+        {stages.map((s) => (
+          <i key={s.name} style={{ flexGrow: s.ms }} />
+        ))}
+      </div>
+      <div className="timeLegend">
+        {stages.map((s) => (
+          <span key={s.name}>
+            <i />
+            {s.name} · {s.ms.toFixed(2)} ms
+          </span>
+        ))}
+      </div>
+      <h4>Search passes</h4>
+      {r.passes.map((p, i) => (
+        <div key={i} className="pass">
+          <small>
+            {i + 1} · {p.strategy} · best score {p.best.toFixed(3)}
+          </small>
+          <p>{p.query}</p>
+        </div>
+      ))}
+      <h4>Ranked chunks</h4>
+      {r.trace.length ? (
+        <div className="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Source</th>
+                <th>Score</th>
+                <th>Context</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.trace.map((t) => (
+                <tr key={t.rank}>
+                  <td>
+                    {t.initial === t.rank ? t.rank : t.initial + " → " + t.rank}
+                  </td>
+                  <td title={t.name}>
+                    #{t.index + 1} · {t.name} · p. {t.page}
+                  </td>
+                  <td>
+                    {t.score.toFixed(3)}
+                    {t.cross_score != null && (
+                      <small> · cross {t.cross_score.toFixed(2)}</small>
+                    )}
+                  </td>
+                  <td>{t.selected ? "Included" : "Skipped"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>No chunks passed the active filter and score threshold.</p>
+      )}
+      <details>
+        <summary>Raw trace</summary>
+        <pre>
+          {JSON.stringify(
+            { passes: r.passes, candidates: r.trace, usage: r.usage },
+            null,
+            2,
+          )}
+        </pre>
+      </details>
+    </details>
   );
 }

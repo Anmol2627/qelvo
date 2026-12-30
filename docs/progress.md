@@ -2,6 +2,13 @@
 
 ## Local checks · 2026-12-30
 
+### Navigation, pipeline comparison and downloads
+
+- All 17 Python tests and six Chromium tests passed using isolated databases. Ruff, formatting, mypy, npm lint and the production build passed. The browser suite checked sidebar collapse and expansion, the mobile drawer, comparison of configuration differences, visual search passes and the three download choices.
+- Executed an exported Python script and notebook cells in an isolated folder. Checked that the Python script rejects modified source files, both formats exclude a simulated provider credential, and an unrelated tenant cannot download either format.
+- Used nbformat and nbclient to validate a generated notebook and execute it in a fresh Python kernel. Ran the standalone script with uv using its inline dependencies. Both returned the expected answer with BGE, FAISS, query expansion and local cross-encoder reranking. This test used one generated sample file and existing local model weights.
+- Restarted the local API and confirmed the export parameter exposes zip, py and ipynb. The workspace page and its scripts and stylesheet returned HTTP 200. The checks above did not call an external generation service or deploy the application.
+
 ### Experiment Studio update
 
 - 17 pytest tests and six Chromium tests passed on isolated databases. Ruff checks, formatting, mypy, npm lint and the production build passed.

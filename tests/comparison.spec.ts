@@ -32,6 +32,10 @@ test("two versions answer the same question and preserve their settings", async 
   await expect(button("Inspect chunks")).toHaveCount(2, { timeout: 30000 });
   await button("Playground").click();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await page.getByText(/Compare settings/).click();
+  await expect(page.locator(".versionDiff table")).toContainText("faiss");
+  await expect(page.locator(".versionDiff table")).toContainText("numpy");
+  await page.getByText(/Compare settings/).click();
   await page
     .getByPlaceholder("Ask your documents a question")
     .fill("How long does standard shipping take?");
@@ -40,6 +44,16 @@ test("two versions answer the same question and preserve their settings", async 
   for (const panel of await page.locator(".pair .panel").all()) {
     await expect(panel).toContainText("three to five business days");
   }
+  await page.getByText("Retrieval trace", { exact: true }).first().click();
+  await expect(
+    page.locator(".traceView[open]").getByText("Execution time"),
+  ).toBeVisible();
+  await expect(page.locator(".traceView[open] .pass")).toHaveCount(2);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({
+    path: "docs/screens/comparison.png",
+    fullPage: true,
+  });
   const download = page.waitForEvent("download");
   await button("Export comparison").click();
   const output = await download;

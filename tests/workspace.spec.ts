@@ -28,6 +28,9 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await button("Inspect").click();
   await expect(page.getByText(/Packages ship/)).toBeVisible();
   await button("Build pipeline").click();
+  await button("Collapse sidebar").click();
+  await expect(button("Expand sidebar")).toBeVisible();
+  await button("Expand sidebar").click();
   await button("Preview chunks").click();
   await expect(page.getByText(/Full document/)).toBeVisible();
   await page.getByText("Suggested settings").click();
@@ -61,6 +64,28 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await expect(page.getByText(/PCA projection/)).toBeVisible();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: "docs/screens/studio.png", fullPage: true });
+  for (const [format, label] of [
+    ["py", "Python script"],
+    ["ipynb", "Jupyter notebook"],
+    ["zip", "FastAPI project"],
+  ]) {
+    await button("Export").click();
+    const modal = page.getByRole("dialog", { name: "Export pipeline" });
+    if (format === "py")
+      await page.screenshot({ path: "docs/screens/export.png" });
+    const done = page.waitForEvent("download");
+    await modal.getByRole("button", { name: new RegExp(label) }).click();
+    const output = await done;
+    expect(output.suggestedFilename()).toEqual("qelvo-v1." + format);
+    const stream = await output.createReadStream();
+    const contents = [];
+    for await (const chunk of stream) contents.push(chunk);
+    const data = Buffer.concat(contents);
+    if (format === "ipynb")
+      expect(JSON.parse(data.toString()).nbformat).toBe(4);
+    if (format === "py") expect(data.toString()).toContain("def ask(");
+    if (format === "zip") expect(data.subarray(0, 2).toString()).toBe("PK");
+  }
   await button("Query").click();
   await page
     .getByPlaceholder("Ask your documents a question")
@@ -106,7 +131,13 @@ test("register, ingest, index, query, evaluate and deploy", async ({
   await expect(button("Inspect")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
 
+  await button("Open navigation").click();
+  await expect(
+    page.getByRole("dialog", { name: "Workspace navigation" }),
+  ).toBeVisible();
+  await page.screenshot({ path: "docs/screens/mobile-navigation.png" });
   await button("Settings").click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   await expect(page.getByText("Bring your own key")).toBeVisible();
   await page.screenshot({ path: "docs/screens/mobile-settings.png" });

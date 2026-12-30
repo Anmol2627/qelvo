@@ -148,8 +148,15 @@ function Canvas({
   const values = [c.chunk, c.model, c.retrieval, c.provider];
   const captions = [
     c.size + " tokens · " + c.overlap + " overlap",
-    c.backend + " · " + c.metric,
-    "Top " + c.k + " · " + c.transform,
+    (c.backend === "faiss" ? "FAISS" : "NumPy") + " · " + c.metric,
+    "Top " +
+      c.k +
+      " · " +
+      (c.cross_depth
+        ? "rerank " + c.cross_depth
+        : c.transform === "none"
+          ? c.mode
+          : c.transform),
     c.llm || "Local · cited",
   ];
   return (
@@ -186,33 +193,54 @@ function Canvas({
               const a = nodes[i];
               const mx = 5 * (a.x + x);
               return (
-                <path
-                  key={i}
-                  d={
-                    "M " +
-                    a.x * 10 +
-                    " " +
-                    a.y * 1.8 +
-                    " C " +
-                    mx +
-                    " " +
-                    a.y * 1.8 +
-                    " " +
-                    mx +
-                    " " +
-                    y * 1.8 +
-                    " " +
-                    x * 10 +
-                    " " +
-                    y * 1.8
-                  }
-                  stroke={
-                    i === stage || i + 1 === stage ? "#f67138" : "#afafaa"
-                  }
-                  strokeWidth="1.6"
-                  vectorEffect="non-scaling-stroke"
-                  fill="none"
-                />
+                <g key={i}>
+                  <path
+                    d={
+                      "M " +
+                      a.x * 10 +
+                      " " +
+                      a.y * 1.8 +
+                      " C " +
+                      mx +
+                      " " +
+                      a.y * 1.8 +
+                      " " +
+                      mx +
+                      " " +
+                      y * 1.8 +
+                      " " +
+                      x * 10 +
+                      " " +
+                      y * 1.8
+                    }
+                    stroke={
+                      i === stage || i + 1 === stage ? "#f67138" : "#afafaa"
+                    }
+                    strokeWidth="1.6"
+                    vectorEffect="non-scaling-stroke"
+                    fill="none"
+                  />
+                  <path
+                    d={"M -4 -5 L 2 0 L -4 5"}
+                    transform={
+                      "translate(" +
+                      mx +
+                      " " +
+                      (a.y + y) * 0.9 +
+                      ") rotate(" +
+                      (Math.atan2((y - a.y) * 1.8, (x - a.x) * 5) * 180) /
+                        Math.PI +
+                      ")"
+                    }
+                    fill="none"
+                    stroke={
+                      i === stage || i + 1 === stage ? "#e75212" : "#868680"
+                    }
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
               );
             })}
           </svg>
@@ -246,6 +274,7 @@ function Canvas({
               >
                 <span>
                   <Icon size={15} /> {stages[i]}
+                  <em aria-hidden="true">0{i + 1}</em>
                 </span>
                 <strong>{values[i]}</strong>
                 <small>{captions[i]}</small>
@@ -255,10 +284,7 @@ function Canvas({
         </div>
       </div>
       <div className="canvasTools row">
-        <small>
-          Choose a stage to edit. Drag cards to arrange the view. Steps run in
-          order.
-        </small>
+        <small>Select a stage to edit it. Drag to arrange the view.</small>
         <span className="spacer" />
         <button
           aria-label="Zoom out"

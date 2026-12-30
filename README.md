@@ -27,7 +27,7 @@ For Docker, copy `.env.example` to `.env` only on a new checkout, then use `dock
 2. Register, name a workspace and create a project. Under **Knowledge**, add a sample or upload a PDF, DOCX, Markdown, text, CSV, HTML or JSON file. Inspect the extraction.
 3. Save and index a version in **Studio**. Change the embedding model or retrieval method and save another version. Compare answers, citations and ranking traces in **Playground**.
 4. Review a query in **Lab**. Check the relevant document yourself. Include additional questions and reserve a test split. Compare versions manually or run a bounded Autopilot search.
-5. Review the selected configuration before saving it. Export a ZIP from Studio or explicitly publish a private version under **Deploy**. Copy the key once. [API examples](docs/api.md) cover queries and key management.
+5. Review the selected configuration before saving it. Choose **Studio → Versions → Export** for a [Python script, Jupyter notebook or FastAPI project](docs/exports.md). To publish a private endpoint, use **Deploy** and copy the key once. [API examples](docs/api.md) cover queries and key management.
 
 Read the [experiment guide](docs/experiments.md) for passage labels, controlled comparisons, query expansion and replay. Studio supports a visual editor and validated JSON. Compare NumPy or FAISS with cosine, Euclidean or Manhattan similarity. Both use local CPU search.
 

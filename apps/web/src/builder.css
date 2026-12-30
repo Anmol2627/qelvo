@@ -152,6 +152,88 @@
   color: #686562;
   font-size: 12px;
 }
+.stage em {
+  margin-left: auto;
+  font: 11px var(--mono);
+  color: #858179;
+}
+.stage[aria-pressed="true"] em {
+  color: #bb440d;
+}
+.canvas .stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desk .work {
+  container-type: inline-size;
+}
+@container (max-width:970px) {
+  .stage em {
+    display: none;
+  }
+  .canvas .stage {
+    padding-inline: 9px;
+  }
+  .stage small {
+    font-size: 10px;
+  }
+}
+@container (max-width:760px) {
+  .canvas .stage small {
+    font-size: 10px;
+  }
+  .canvas .stage strong {
+    font-size: 15px;
+  }
+}
+.exportDialog {
+  padding: 24px;
+  width: min(480px, 94vw);
+  max-width: 96vw;
+  color: inherit;
+  background: #fffefa;
+  border: 1px solid #e0ded8;
+  border-radius: 16px;
+  box-shadow: 0 18px 80px #21180522;
+}
+.exportDialog::backdrop {
+  background: #21180555;
+}
+.work .exportDialog h3 {
+  margin: 0;
+}
+.exportDialog p {
+  font-size: 13px;
+}
+.exportDialog .exportChoice {
+  display: grid;
+  text-align: left;
+  grid-template-columns: 24px 1fr auto;
+  gap: 14px;
+  white-space: normal;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+}
+.exportChoice > svg {
+  color: #e65115;
+}
+.exportChoice small {
+  font-weight: 400;
+  display: block;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.exportChoice code {
+  font: 12px var(--mono);
+}
+.exportChoice:hover {
+  background: #fff4eb;
+  border-color: #f57840;
+}
 .stage[aria-pressed="true"] span {
   color: #bd3908;
 }

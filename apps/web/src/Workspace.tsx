@@ -5,6 +5,8 @@ import {
   ArrowRight,
   LoaderCircle,
   Check,
+  Plus,
+  LogOut,
 } from "lucide-react";
 import { ProjectView } from "./ProjectView";
 import { Brand } from "./main";
@@ -254,47 +256,76 @@ export default function Workspace() {
       </main>
     );
   return (
-    <main className="wrap">
-      <header className="row">
-        <Brand />
-        <span className="spacer" />
-        <span className="identity">{me.email}</span>
-        <button onClick={signout}>Sign out</button>
-      </header>
-      {error && !form && <p role="alert">{error}</p>}
-      <div className="row controls topcontrols">
-        <select
-          aria-label="Workspace"
-          value={space.id}
-          onChange={(e) => selectSpace(e.target.value)}
-        >
-          {me.spaces.map((s) => (
-            <option value={s.id} key={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-        <button onClick={() => open("workspace")}>New workspace</button>
-        <select
-          aria-label="Project"
-          value={project.id}
-          onChange={(e) => selectProject(e.target.value)}
-        >
-          {space.projects.map((p) => (
-            <option value={p.id} key={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        {space.role !== "viewer" && (
-          <button onClick={() => open("project")}>New project</button>
-        )}
-      </div>
+    <>
       <ProjectView
         key={project.id}
         name={project.name}
         id={project.id}
         space={space.id}
+        workspace={space.name}
+        errorMessage={!form ? error : ""}
+        account={
+          <div className="accountLine">
+            <span className="avatar">{me.email[0].toUpperCase()}</span>
+            <div>
+              <strong title={me.email}>{me.email}</strong>
+              <small>{space.role}</small>
+            </div>
+            <button onClick={signout} aria-label="Sign out" title="Sign out">
+              <LogOut size={16} />
+            </button>
+          </div>
+        }
+        switcher={
+          <div className="switchers">
+            <div className="railLabel">
+              <label htmlFor="space-select">Workspace</label>
+              <button
+                aria-label="New workspace"
+                title="New workspace"
+                onClick={() => open("workspace")}
+              >
+                <Plus size={15} />
+              </button>
+            </div>
+            <select
+              id="space-select"
+              aria-label="Workspace"
+              value={space.id}
+              onChange={(e) => selectSpace(e.target.value)}
+            >
+              {me.spaces.map((s) => (
+                <option value={s.id} key={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <div className="railLabel">
+              <label htmlFor="project-select">Project</label>
+              {space.role !== "viewer" && (
+                <button
+                  aria-label="New project"
+                  title="New project"
+                  onClick={() => open("project")}
+                >
+                  <Plus size={15} />
+                </button>
+              )}
+            </div>
+            <select
+              id="project-select"
+              aria-label="Project"
+              value={project.id}
+              onChange={(e) => selectProject(e.target.value)}
+            >
+              {space.projects.map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        }
       />
       {form && (
         <div
@@ -309,6 +340,6 @@ export default function Workspace() {
           {setup}
         </div>
       )}
-    </main>
+    </>
   );
 }
