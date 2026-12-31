@@ -1,5 +1,16 @@
 # Verification ledger
 
+## Local checks · 2026-12-31 · Render release
+
+- At revision 7a1602c all 24 pytest tests and eight Chromium tests passed using isolated SQLite databases. Ruff, mypy, npm lint and production build passed. With sample-only mode enabled, the only API paths were settings and demo. A direct visit to the sign-up hash exposed the sample landing page and the demo returned the 30-day policy.
+- Restarted the local SQLite preview and worker. Verified the release assets and chat routes on localhost port 8000.
+
+## Hosted checks · 2026-12-31 · Render release
+
+- GitHub Verify succeeded at 7a1602c. Render validated a single free web service. Deployed the sample preview and then enabled the full app on the same [Render service](https://qelvo-tbnr.onrender.com/). The first hosted database connection failed authentication. After correcting the connection, Render reported a live release with the embedded worker enabled.
+- Confirmed HTTPS 200 for the homepage, both scripts, CSS, settings and sample query. Sample-only mode was off. The public demo cited the 30-day policy. Chromium reached the registration and sign-in forms without page errors. Supabase reported email auth enabled. Unauthenticated account and project chat requests returned 401.
+- No hosted user records or documents were created for testing. Email confirmation, signed-in project operations, live model generation, custom domain setup and load testing remain unverified.
+
 ## Local checks · 2026-12-31 · Chat and preview preparation
 
 - All 24 Python tests and eight Chromium tests passed on isolated SQLite databases with Python 3.12 and Node 22. Ruff formatting and lint, mypy, npm lint and the production build passed.
