@@ -1,0 +1,22 @@
+name: Verify Render preview
+on:
+  workflow_dispatch:
+    inputs:
+      hostname:
+        description: Render service hostname ending in .onrender.com
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify HTTPS, hosted settings and chat API
+        env:
+          HOST: ${{ inputs.hostname }}
+        run: |
+          [[ "$HOST" =~ ^[a-z0-9-]+\.onrender\.com$ ]] || exit 1
+          curl --fail --silent --show-error --retry 3 --max-time 100 "https://$HOST/" | grep -qi '<title>.*Qelvo'
+          curl -fsS --max-time 30 "https://$HOST/api/settings" | jq -e '(.url | startswith("https://")) and (.key | length > 0)'
+          curl -fsS --max-time 30 "https://$HOST/openapi.json" | jq -e '.paths | has("/api/projects/{pid}/chats/ask")'

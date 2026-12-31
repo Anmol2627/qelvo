@@ -17,4 +17,16 @@ The optional manual GitHub workflow expects the repository on the server at /srv
 
 ## Free preview limits
 
+### Render with Supabase
+
+[Deploy Qelvo to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FAnmol2627%2Fqelvo)
+
+1. Sign in to Render with GitHub. Select the Hobby workspace and confirm the Blueprint lists one **Free** Docker web service. Leave billing upgrades off. The default region is Singapore. Use a region near your database where possible.
+2. Under **Connect** in Supabase, choose **Session pooler** on port 5432. Set Render's `DATABASE_URL` to `postgresql+psycopg://postgres.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=require`. Use the exact username and host Supabase shows. URL-encode the password once. [Render's Supabase guide](https://render.com/articles/how-to-connect-a-render-service-to-supabase-postgres) explains the IPv4 requirement.
+3. Supply `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and a stable private `QELVO_KEYS` for this database. Keep these values in Render's secret settings. Never supply a Render API key, personal LLM keys or local database files to the running service.
+4. After creation, add the actual HTTPS service URL to Supabase Authentication → URL Configuration → Redirect URLs. Check the Site URL used for confirmation mail. Keep local redirect URLs for development. Qelvo uses Render's external URL by default. Set `PUBLIC_ORIGIN` explicitly when switching to a custom domain.
+5. Run **Verify Render preview** manually under GitHub Actions with the assigned hostname. This checks the landing page, hosted configuration and chat route. Then verify sign-in, upload, indexing, citations and deletion with sample data. New releases require a manual deploy.
+
+The API starts a worker thread with `QELVO_EMBED_WORKER=1`. Use one server process and no separate worker for this preview. Database jobs survive restarts. A job interrupted during processing can wait for its five-minute lease to expire. [Render Free](https://render.com/docs/free) can sleep when inactive. Allow for a cold start and watch memory during indexing, OCR and optimization. No keep-alive traffic is scheduled.
+
 [Railway Free](https://docs.railway.com/pricing/free-plan) and its new-account trial have distinct usage limits. Check the plan page again before deployment. A continuously polling worker may keep a free service awake. Measure peak memory for the actual workload, including OCR and optimization. A local single-query memory check cannot establish capacity under concurrency. Keep the public deployment pending until the host, limits and authentication callbacks have been verified.

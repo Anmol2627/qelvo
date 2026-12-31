@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: qelvo
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/settings
+    envVars:
+      - key: HOSTED
+        value: "true"
+      - key: QELVO_EMBED_WORKER
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: QELVO_KEYS
+        sync: false

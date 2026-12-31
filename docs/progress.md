@@ -1,5 +1,16 @@
 # Verification ledger
 
+## Local checks · 2026-12-31 · Chat and preview preparation
+
+- All 24 Python tests and eight Chromium tests passed on isolated SQLite databases with Python 3.12 and Node 22. Ruff formatting and lint, mypy, npm lint and the production build passed.
+- Checked cross-project denial, private history between editors, revision conflicts, answer feedback and cleanup on document deletion. The [three-file chat](screens/chat.png) returned two business days for express shipping and five for the standard follow-up. Checked highlighted source text, history after reload, deletion and the 390 px layout.
+- Simulated provider streaming, consent, excerpt summaries and an interrupted response. Confirmed incomplete text did not enter history. Verified that the embedded worker processed a queued upload without a separate worker process.
+- Refreshed the SQLite preview on localhost port 8000. The homepage, scripts and stylesheet returned HTTP 200. OpenAPI listed chat, question and feedback routes.
+
+## Hosted checks · 2026-12-31 · Chat and preview preparation
+
+Render deployment, container resource usage, the new hosted conversations table, auth redirects, live model streams and the manual preview workflow remain unverified. The Render Blueprint requests a single free web service.
+
 ## Local checks · 2026-12-31 · Guided multi-document builder
 
 - Python 3.12.10 and Node 22.19.0. All 21 pytest tests and eight Chromium tests passed with isolated SQLite databases. Ruff, mypy, npm lint and the production build passed.
