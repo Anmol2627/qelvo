@@ -1,6 +1,5 @@
 <h1 align="center"><img src="apps/web/public/q.svg" width="30" alt="Q">elvo</h1>
 
-<p align="center"><strong>Build better retrieval.</strong></p>
 <p align="center">Build a retrieval-augmented generation (RAG) pipeline without writing code.<br>Ask questions across your files, follow each citation and compare different ways to search.</p>
 
 <p align="center">
@@ -11,10 +10,7 @@
   <a href="docs/api.md">API</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screens/canvas-light.png">
-  <img alt="Qelvo Studio showing how documents and a question flow through chunking, embedding, retrieval and answer generation" src="docs/screens/canvas.png" width="100%">
-</picture>
+![Qelvo’s dark landing page with the orange retrieval stack and a sample search](docs/screens/home-1440.png)
 
 **Start locally without an API key.** Qelvo can answer by quoting a passage directly. For generated answers, a project owner can connect Gemini, Groq or OpenRouter in **Settings**. Check the [data handling guide](docs/security.md) before sending document excerpts to a provider.
 
@@ -65,6 +61,13 @@ The [sample support folder](examples/support) contains a fictional recorder manu
 In this run both versions put the right passage first. Their third choices differed. To measure the effect of one setting, keep everything else fixed and test more questions in **Lab**.
 
 ## Find and test a configuration
+
+Open **Studio → Open canvas** to follow a question through the pipeline. Select **Retrieval** to change how passages are ranked, then choose **Test draft** to try the new settings before saving.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screens/canvas-light.png">
+  <img alt="Qelvo Studio showing how documents and a question flow through chunking, embedding, retrieval and answer generation" src="docs/screens/canvas.png" width="100%">
+</picture>
 
 | [Document overview and Autopilot](docs/experiments.md#explore-one-file-with-autopilot) | [Lab evaluation assistant](docs/experiments.md#draft-evaluation-questions) |
 | --- | --- |
