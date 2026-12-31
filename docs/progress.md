@@ -1,5 +1,15 @@
 # Verification ledger
 
+## Local checks · 2026-12-31 · README walkthrough
+
+- Python 3.12.10 and Node 22.19.0. Ruff lint, formatting, mypy, npm lint and the production build passed. All 19 Python tests and seven Chromium tests passed on isolated SQLite databases.
+- A separate Chromium run uploaded the three [support examples](../examples/support) in one selection and checked each overview. Both MiniLM hybrid with NumPy and BGE dense with FAISS returned the expected answer and first citation for each of the three questions. The [comparison](screens/support-comparison.png) shows the recorder query. Timings vary between runs.
+- Started the API and worker on a local SQLite preview database. The homepage, its two JavaScript assets and stylesheet returned HTTP 200 on port 8000. The demo returned the 30-day policy with a citation.
+
+## Hosted checks · 2026-12-31 · README walkthrough
+
+No hosted account, production database or live provider tests ran during this documentation update. Public deployment remains pending.
+
 ## Local checks · 2026-12-30 · Model answers and evaluation drafts
 
 - Python 3.12 and Node 22. All 19 pytest tests and seven Chromium tests passed on isolated SQLite databases. Ruff lint, formatting, mypy, npm lint and the production build passed.

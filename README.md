@@ -1,69 +1,118 @@
-# Qelvo
+<h1 align="center"><img src="apps/web/public/q.svg" width="30" alt="Q">elvo</h1>
 
-**Build better retrieval.** Compare pipelines on your documents, inspect the evidence behind each answer and export a version as a Python script, Jupyter notebook or FastAPI service.
+<p align="center"><strong>Build better retrieval.</strong></p>
+<p align="center">Build a retrieval-augmented generation (RAG) pipeline without writing code.<br>Ask questions across your files, follow each citation and compare different ways to search.</p>
 
-![Qelvo landing page with interactive retrieval stack](docs/screens/home-1440.png)
+<p align="center">
+  <a href="#run-locally">Quickstart</a> ·
+  <a href="#try-three-documents">Sample project</a> ·
+  <a href="docs/experiments.md">Experiments</a> ·
+  <a href="docs/exports.md">Exports</a> ·
+  <a href="docs/api.md">API</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screens/canvas-light.png">
+  <img alt="Qelvo Studio showing how documents and a question flow through chunking, embedding, retrieval and answer generation" src="docs/screens/canvas.png" width="100%">
+</picture>
+
+**Start locally without an API key.** Qelvo can answer by quoting a passage directly. For generated answers, a project owner can connect Gemini, Groq or OpenRouter in **Settings**. Check the [data handling guide](docs/security.md) before sending document excerpts to a provider.
 
 ## Run locally
 
-Use Python 3.12, uv, Node 22.12+ and npm. Run from the repository root. A fresh checkout uses SQLite, local email/password accounts and extractive answers. The model download needs network access. Scanned PDFs need Tesseract on PATH.
+Install Python 3.12, uv, Node.js 22.12+ and npm. The initial model download requires internet access. For scanned PDFs, install Tesseract and put it on your PATH.
 
 ```sh
+git clone https://github.com/Anmol2627/qelvo.git
+cd qelvo
 uv sync --frozen
 uv run python models.py
 npm ci
 npm run build
 uv run python -m qelvo.db
-uv run uvicorn qelvo.api:app --port 8000
 ```
 
-Start `uv run python -m qelvo.worker` in a second terminal. On Windows, after installing and building, `./scripts/start-local.ps1` starts both processes if absent. Open [Qelvo](http://localhost:8000) and its [API reference](http://localhost:8000/docs).
+On a fresh checkout, Qelvo uses SQLite and local accounts. No environment file is required. If you already have a checkout, review `.env` and `.env.supabase` before starting. Both processes must use the same database.
 
-For Docker, copy `.env.example` to `.env` only on a new checkout, then use `docker compose up --build` instead of the two native processes. Preserve the data volume between restarts. See [configuration and deployment](docs/deployment.md).
+| Process | Command from the repository root |
+| --- | --- |
+| API and web app | `uv run uvicorn qelvo.api:app --port 8000` |
+| Background worker | `uv run python -m qelvo.worker` |
 
-## First experiment
+Run each command in its own terminal. On Windows, `.\scripts\start-local.ps1` starts both after setup. If documents stay queued, check that the worker is running.
 
-Open **Studio → Open canvas** to [edit the full pipeline](docs/screens/canvas.png) and test an unsaved configuration with local extraction or a model connected in Settings. Check **Answer with** before sending a question. The sun and moon buttons switch between the default dark theme and [light theme](docs/screens/canvas-light.png). After indexing, **Versions → Inspect chunks** opens the [vector inspector](docs/experiments.md#see-the-embeddings).
+Open [localhost:8000](http://localhost:8000). Choose **Explore demo** to search six built-in documents without an account. Try *What is the return policy?* and open **Sources** to see the passage from `returns.md`.
 
-In **Lab**, [draft evaluation questions](docs/experiments.md#draft-evaluation-questions) from document analysis, review the evidence and save selected rows. Connect a project key to have a model write questions. You can also [export a trial for Ragas](docs/experiments.md#export-a-trial-for-ragas). Qelvo scores trials locally.
+[Local API reference](http://localhost:8000/docs) · [Docker and configuration](docs/deployment.md) · [Desktop](docs/screens/home-1440.png) · [Mobile](docs/screens/home-390.png)
 
-For an automatic starting point, upload a document under **Knowledge**. Review the [key excerpts](docs/screens/overview.png), then choose **Find a pipeline**. [Autopilot](docs/experiments.md#explore-one-file-with-autopilot) compares up to four configurations locally. Check the recommendation against your own questions before relying on it.
+## Try three documents
 
-1. Select **Explore demo** to search the six sample documents. Hover over the orange tiles, then click, tap or press Enter to separate the layers.
-2. Register, name a workspace and create a project. Under **Knowledge**, add a sample or upload a PDF, DOCX, Markdown, text, CSV, HTML or JSON file. Inspect the extraction.
-3. Save and index a version in **Studio**. Change the embedding model or retrieval method and save another version. Compare answers, citations and ranking traces in **Playground**.
-4. Review a query in **Lab**. Check the relevant document yourself. Include additional questions and reserve a test split. Compare versions manually or run a bounded Autopilot search.
-5. Review the selected configuration before saving it. Choose **Studio → Versions → Export** for a [Python script, Jupyter notebook or FastAPI project](docs/exports.md). To publish a private endpoint, use **Deploy** and copy the key once. [API examples](docs/api.md) cover queries and key management.
+The [sample support folder](examples/support) contains a fictional recorder manual, a returns policy and a shipping guide. It is separate from the built-in demo.
 
-Read the [experiment guide](docs/experiments.md) for passage labels, controlled comparisons, query expansion and replay. Studio supports a visual editor and validated JSON. Compare NumPy or FAISS with cosine, Euclidean or Manhattan similarity. Both use local CPU search.
+1. **Knowledge** — Create a local account, workspace and [project](docs/screens/setup.png). Upload the three files together. Switch between them in **Document overview** to review key excerpts, topics and page references.
+2. **[Studio](docs/screens/studio.png)** — Check that [all three sources](docs/screens/support-sources.png) are selected. Name the pipeline `Field test`, leave the defaults in place and choose **Save & index**.
+3. **Playground** — When indexing finishes, ask the questions below. Open the first source to check the answer.
+4. **Compare** — Return to Studio. In **Embedding**, choose BGE and FAISS. In **Retrieval**, choose dense search. Save a second version, select both in Playground and run the same question. Compare the evidence and open **Retrieval trace** to see why passages ranked differently.
 
-![Visual pipeline editor](docs/screens/studio.png)
+| Ask | Expected answer | First source |
+| --- | --- | --- |
+| How much audio is saved before I press Record? | Eight seconds | [Recorder.md](examples/support/Recorder.md#pre-roll) |
+| How long does express shipping take? | Two business days | [Shipping.txt](examples/support/Shipping.txt) |
+| Can customers return unused equipment? | Yes, within thirty days of delivery | [Returns.md](examples/support/Returns.md#returns) |
 
-See the [mobile editor](docs/screens/mobile-studio.png) and [example experiment report](docs/screens/lab.png).
+![Two saved pipelines both cite the Pre-roll section, but rank different passages third](docs/screens/support-comparison.png)
 
-## How it works
+In this run both versions put the right passage first. Their third choices differed. To measure the effect of one setting, keep everything else fixed and test more questions in **Lab**.
+
+## Find and test a configuration
+
+| [Document overview and Autopilot](docs/experiments.md#explore-one-file-with-autopilot) | [Lab evaluation assistant](docs/experiments.md#draft-evaluation-questions) |
+| --- | --- |
+| [![Local trial results beside extracted passages](docs/screens/overview.png)](docs/screens/overview.png) | [![Draft evaluation questions with supporting passages](docs/screens/dataset-assistant.png)](docs/screens/dataset-assistant.png) |
+| **Find a pipeline** tests up to four configurations on one file. **Review in Studio** selects that file alone. Choose **Use latest versions** to include the rest before saving. | Draft questions locally or with a connected model. Check each answer against the evidence, edit the labels and reserve independent questions for testing. |
+
+- **Inspect** — Open **Studio → Versions → Inspect chunks** to compare [all 384 embedding values](docs/screens/vectors.png). Test an unsaved configuration in the [canvas](docs/experiments.md#edit-and-test-a-draft) or edit validated JSON.
+- **Measure** — Compare up to four saved versions in [Playground](docs/screens/comparison.png). Run a sweep in [Lab](docs/screens/lab.png) and replay trials. Qelvo computes local metrics and [exports JSONL for Ragas](docs/experiments.md#export-a-trial-for-ragas). Run Ragas separately.
+- **Export** — Choose **Versions → Export** for a [Python script, Jupyter notebook or FastAPI project](docs/exports.md). Downloads exclude source documents, provider keys and model weights. Supply the original files when running an export.
+- **Publish** — Use **Deploy** to expose a reviewed version through a [scoped API key](docs/api.md) on your Qelvo instance. Public hosting of Qelvo itself is still pending.
+
+<details>
+<summary><strong>Supported formats, search options and architecture</strong></summary>
+
+| Stage | Choices |
+| --- | --- |
+| Upload | PDF, DOCX, Markdown, TXT, CSV, JSON and HTML. The default limit is 5 MB per file. |
+| Chunk | Fixed, sentence, recursive, structure-aware, semantic and parent-child |
+| Embed and index | MiniLM or BGE on CPU with NumPy or FAISS Flat. Each index is limited to 1,500 chunks. |
+| Retrieve | BM25, dense, hybrid, reciprocal rank fusion or maximal marginal relevance. Optional lexical or cross-encoder reranking. |
+| Answer | Local extraction or a connected project model |
 
 ```mermaid
 flowchart LR
   UI[React workspace] --> API[FastAPI]
-  API --> DB[(PostgreSQL or local SQLite)]
-  Worker[Independent worker] --> DB
-  Worker --> Index[Parse and chunk, embed, index]
-  Index --> DB
+  API --> DB[(SQLite or PostgreSQL)]
+  Worker[Background worker] --> DB
+  Worker --> Build[Parse, split, embed and index]
+  Build --> DB
+  Worker --> Lab[Evaluate and compare trials]
+  Lab --> DB
   API --> Search[Retrieve and rerank]
-  Search --> Output[Extractive answer or connected provider]
-  Worker --> Lab[Run trial and measure quality]
-  Lab --> Plan[Check budget and select candidate]
-  Plan --> Worker
+  Search --> Answer[Answer with citations]
 ```
 
-The same CPU engine runs in the API, worker and exported server. Choose MiniLM or BGE, six splitting strategies, BM25, dense, hybrid, reciprocal rank fusion or MMR. Optional MS MARCO cross-encoder reranking runs locally. Project owners can connect Gemini, Groq or OpenRouter under **Settings**. Read [security and data handling](docs/security.md) before connecting a key.
+[Architecture](docs/architecture.md) · [Experiment guide](docs/experiments.md) · [Security](docs/security.md) · [Limitations](docs/known-limitations.md)
 
-## Measured results
+</details>
 
-The [SQuAD benchmark](docs/benchmarking.md) compared 100 configurations on 100 development questions. The selected configuration retrieved the labeled paragraph for **381 of 400** held-out questions at K=3. MRR@3 was **0.9342**. P95 was **11.44 ms** for warm in-process queries. Extractive answer token-set F1 was **0.202**. These scores apply to this sample and machine. Run `uv run python -m benchmarks.run` after setup to regenerate [raw and aggregate measurements](benchmarks/reports).
+## What the benchmark measures
 
-## Verification and scope
+On a [SQuAD paragraph retrieval sample](docs/benchmarking.md), the selected configuration found the labeled paragraph in the top three for **381 of 400 held-out questions**. MRR@3 was **0.9342**. Warm in-process P95 latency was **11.44 ms** on the test machine. That timing excludes indexing, database access and network calls.
+
+Extractive answer token-set F1 was **0.202**. Finding the right passage did not guarantee a good answer. The benchmark did not evaluate external models. See the [recorded results](benchmarks/reports) or reproduce them with `uv run python -m benchmarks.run`.
+
+## Development
+
+Run checks against isolated test databases after the local setup.
 
 ```sh
 uv run ruff check .
@@ -76,4 +125,4 @@ npx playwright install chromium
 npm test
 ```
 
-Tests use isolated databases. See [verification status](docs/progress.md), [limitations](docs/known-limitations.md), [architecture](docs/architecture.md) and [contribution guidelines](CONTRIBUTING.md). Public application hosting is pending.
+[Verification history](docs/progress.md) · [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)

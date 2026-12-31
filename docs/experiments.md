@@ -2,6 +2,15 @@
 
 Use the left sidebar to change projects or open a section. Collapse the sidebar for a wider canvas. On smaller screens, open the menu beside the project name.
 
+## Search several documents without writing code
+
+For a support project, try the [sample product manual, shipping guide and returns policy](../examples/support). Give each file a different name. Qelvo treats another upload with the same name as a new version.
+
+1. In **Knowledge**, drop all three files together or select them with **Browse files**. Wait until each file is ready. Switch between files in **Document overview** to check the extracted passages.
+2. Open **Studio** and check the source count. Expand the source list to choose files. **Use latest versions** includes the newest ready version of each file. If you came from **Autopilot → Review in Studio**, the draft starts with only the tested file selected. Include the other files before saving.
+3. Keep the default settings to start, enter a pipeline name and select **Save & index**. The saved version keeps its source selection. Save a new version when you want to include later uploads.
+4. In **Playground**, choose the saved version and ask a question from each document. Check the cited file and passage against the original. For example, ask how long express shipping takes and check that the answer cites the shipping guide.
+
 ## Edit and test a draft
 
 Choose **Studio → Open canvas** to open the [visual editor](screens/canvas.png). Select Documents to choose file versions. The upper path splits and embeds the documents. The question enters Retrieval on the lower path, where it meets the index. Select a stage to change its settings. Drag the background to pan, drag individual nodes to reposition them, or reset the view with the fit control. Connections reflect the engine's execution order.

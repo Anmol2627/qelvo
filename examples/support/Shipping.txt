@@ -1,0 +1,3 @@
+Express shipping takes two business days.
+Standard shipping takes five business days.
+Orders placed before noon ship the same day.
