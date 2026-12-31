@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Qelvo · Retrieval benchmark</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #f5f4ee;
+      --dim: #a9acb6;
+      --orange: #ff905b;
+      --rule: #31343d;
+      --positive: #7be0bc;
+    }
+    body {
+      margin: 0 auto;
+      background: #0c0e11;
+      color: var(--ink);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      max-width: 1120px;
+      padding: 35px 5vw;
+    }
+    header,
+    section,
+    footer {
+      border-bottom: 1px solid var(--rule);
+      padding: 18px 0 26px;
+    }
+    header,
+    .barrow,
+    .controls,
+    .kpis {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header {
+      justify-content: space-between;
+      padding-top: 0;
+    }
+    strong {
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+    strong b {
+      color: var(--orange);
+    }
+    code,
+    small,
+    .value,
+    th,
+    select,
+    td:not(:first-child) {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+    }
+    small,
+    th,
+    p,
+    footer {
+      color: var(--dim);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 10px;
+    }
+    h1 {
+      font-size: clamp(36px, 5.5vw, 64px);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      margin-top: 24px;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+    p {
+      max-width: 76ch;
+      font-size: 15px;
+    }
+    .kpis {
+      margin: 26px 0 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    .kpis > div {
+      padding: 6px 18px;
+      border-left: 1px solid var(--rule);
+    }
+    .kpis > div:first-child {
+      padding-left: 0;
+      border: 0;
+    }
+    .kpis b {
+      font-size: clamp(22px, 3.6vw, 38px);
+      letter-spacing: -0.05em;
+      display: block;
+      font-weight: 550;
+    }
+    .controls {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .controls h2 {
+      margin: 0;
+    }
+    select {
+      border-radius: 8px;
+      border: 1px solid #555b64;
+      background: #191d24;
+      color: var(--ink);
+      padding: 10px 12px;
+      max-width: 100%;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--dim);
+      font-size: 14px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .barrow {
+      display: grid;
+      grid-template-columns: 170px 1fr 90px;
+      padding: 8px 0;
+      gap: 12px;
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .barrow:hover,
+    .barrow[aria-pressed="true"] {
+      color: var(--orange);
+    }
+    .barrow .value {
+      text-align: right;
+    }
+    .track {
+      height: 12px;
+      border-radius: 3px;
+      background: #23262d;
+      overflow: hidden;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      background: #737f99;
+      border-radius: 3px;
+    }
+    [aria-pressed="true"] i {
+      background: var(--orange);
+    }
+    [data-name="default"] i {
+      background: var(--positive);
+    }
+    .wrap {
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid #282b31;
+      text-align: right;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      font-weight: normal;
+    }
+    tr.active {
+      color: var(--orange);
+    }
+    a {
+      color: var(--orange);
+    }
+    #config {
+      display: block;
+      padding: 7px 0 12px;
+      color: var(--orange);
+    }
+    #breakdown {
+      display: flex;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 12px;
+      margin: 18px 0 10px;
+    }
+    #breakdown i:first-child {
+      background: var(--positive);
+    }
+    #breakdown i:nth-child(2) {
+      background: #575f72;
+    }
+    #breakdown i:last-child {
+      background: #ff855c;
+    }
+    #summary {
+      color: var(--ink);
+    }
+    footer {
+      font-size: 14px;
+      line-height: 1.6;
+      border: none;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 20px 16px;
+      }
+      .barrow {
+        grid-template-columns: 111px 1fr 68px;
+        gap: 7px;
+        font-size: 13px;
+      }
+      .kpis > div {
+        padding: 0 8px;
+      }
+      .kpis small {
+        font-size: 11px;
+      }
+      .value {
+        font-size: 12px;
+      }
+      header small {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <strong><b>Q</b>elvo</strong><small>SQuAD v1.1 / Retrieval benchmark</small>
+  </header>
+  <main>
+    <section>
+      <h1>Which setup finds the evidence?</h1>
+      <p id="intro"></p>
+      <div class="kpis" id="kpis"></div>
+    </section>
+    <section>
+      <div class="controls">
+        <h2>Compare retrieval settings</h2>
+        <label
+          >Measure
+          <select id="measure">
+            <option value="mrr">MRR@3</option>
+            <option value="top1">Hit@1</option>
+            <option value="hit">Hit@3</option>
+            <option value="span">Answer span@3</option>
+            <option value="p50">Median latency</option>
+            <option value="p95">P95 latency</option>
+          </select></label
+        >
+      </div>
+      <p id="hint"></p>
+      <div id="chart"></div>
+      <small
+        >Green marks the default. Select a row for its configuration and paired
+        results.</small
+      >
+    </section>
+    <section aria-live="polite">
+      <h2 id="heading"></h2>
+      <code id="config"></code>
+      <p id="summary"></p>
+      <div id="breakdown"></div>
+      <p id="changes"></p>
+      <small
+        >Changes count first relevant paragraph ranks per question. Questions
+        with no hit score zero. Intervals resample articles to keep related
+        questions together.</small
+      >
+    </section>
+    <section>
+      <h2>All measured runs</h2>
+      <div class="wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Setup</th>
+              <th>K</th>
+              <th>Hit count</th>
+              <th>Span count</th>
+              <th>MRR</th>
+              <th>nDCG</th>
+              <th>F1</th>
+              <th>P50 ms</th>
+              <th>P95 ms</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p>
+        Each row uses its listed result limit K. The native Lab row appears only
+        when the selected K differs from three. A span hit requires a single
+        returned chunk to cover an annotated answer in the correct paragraph. F1
+        uses the local extractive answer and the first reference, excluding
+        empty reference term sets.
+      </p>
+    </section>
+  </main>
+  <footer>
+    Warm, in-process CPU measurements exclude indexing, database access, network
+    transit and external model calls. The timing comparison is specific to this
+    machine.
+    <a href="https://github.com/Anmol2627/qelvo/blob/main/docs/benchmarking.md"
+      >Method and limitations</a
+    >
+    · <a href="https://rajpurkar.github.io/SQuAD-explorer/">SQuAD</a>
+  </footer>
+  <script type="application/json" id="data">
+    __REPORT__
+  </script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const { results, configs, questions, articles, passes } = JSON.parse(
+      el("data").textContent,
+    );
+    const names = {
+      default: "Default hybrid",
+      dense: "Dense",
+      bm25: "BM25",
+      previous: "Earlier winner",
+      agentic: "Agentic",
+      lab_at_3: "Lab Autopilot",
+      lab_native: "Lab native",
+    };
+    const hints = {
+      mrr: "Mean reciprocal rank rewards finding the correct paragraph sooner. Higher is better.",
+      top1: "Share of questions with the correct paragraph ranked first.",
+      hit: "Share of questions with the correct paragraph in the first three chunks.",
+      span: "Share of questions whose annotated answer was fully covered by a retrieved chunk.",
+      p50: "Median duration of a warm query. Lower is better.",
+      p95: "95% of measured queries completed within this time. Lower is better.",
+    };
+    const base = results.default;
+    const keys = Object.keys(results).filter((key) => results[key].k === 3);
+    let selected = "lab_at_3";
+    el("intro").textContent =
+      questions +
+      " held-out questions from " +
+      articles +
+      " articles. Each setup searched the same 500 paragraphs in " +
+      passes +
+      " randomized passes. The 100 tuning questions came from separate articles.";
+    const fixed = (v, d = 4) =>
+      v.toLocaleString("en-US", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+        useGrouping: false,
+      });
+    const signed = (v, d) => (v > 0 ? "+" : "") + fixed(v, d);
+    function draw() {
+      const key = el("measure").value,
+        metric = results[selected],
+        timed = key.startsWith("p"),
+        format = (v) =>
+          timed
+            ? fixed(v, 2) + " ms"
+            : key === "mrr"
+              ? fixed(v)
+              : fixed(100 * v, 2) + "%";
+      const max = timed ? Math.max(...keys.map((k) => results[k][key])) : 1;
+      el("kpis").innerHTML = [
+        [names[selected] + " · Hit@3", metric.hits + " / " + questions],
+        ["Answer span@3", fixed(100 * metric.span, 2) + "%"],
+        ["P95 latency", fixed(metric.p95, 2) + " ms"],
+      ]
+        .map(([a, b]) => "<div><small>" + a + "</small><b>" + b + "</b></div>")
+        .join("");
+      el("hint").textContent = hints[key];
+      const chart = el("chart");
+      for (const k of keys) {
+        let b = el("bar_" + k);
+        if (!b) {
+          b = document.createElement("button");
+          b.className = "barrow";
+          b.id = "bar_" + k;
+          b.dataset.name = k;
+          b.onclick = () => {
+            selected = k;
+            draw();
+          };
+          chart.append(b);
+        }
+        b.setAttribute("aria-pressed", k === selected);
+        b.innerHTML =
+          "<span>" +
+          names[k] +
+          "</span><span class='track'><i style='width:" +
+          (100 * results[k][key]) / max +
+          "%'></i></span><span class='value'>" +
+          format(results[k][key]) +
+          "</span>";
+      }
+      const cfg = configs[selected];
+      el("heading").textContent =
+        names[selected] +
+        (selected === "default" ? " · reference" : " vs default hybrid");
+      el("config").textContent = [
+        cfg.model,
+        cfg.chunk,
+        cfg.size + " tokens",
+        cfg.overlap + " overlap",
+        cfg.retrieval,
+        cfg.rerank ? "lexical rerank" : "no rerank",
+        cfg.mode,
+      ].join(" · ");
+      const ci = metric.paired_vs_default[key];
+      const delta = (v) =>
+        key === "mrr" ? signed(v, 4) : signed(100 * v, 2) + " pp";
+      el("summary").textContent =
+        selected === "default"
+          ? "This is the unmodified Qelvo configuration."
+          : timed
+            ? signed(metric[key] - base[key], 2) +
+              " ms vs default. Per-pass P95 values in ms: " +
+              metric.pass_p95.map((v) => fixed(v, 2)).join(", ") +
+              "."
+            : delta(ci.delta) +
+              " vs default. Paired 95% interval [" +
+              delta(ci.lo) +
+              ", " +
+              delta(ci.hi) +
+              "]. " +
+              (ci.lo <= 0 && ci.hi >= 0 ? "The interval includes zero." : "");
+      const counts = [metric.improved, metric.tied, metric.regressed];
+      el("breakdown").innerHTML = counts
+        .map((x) => "<i style='flex:" + x + "'></i>")
+        .join("");
+      el("changes").textContent =
+        counts[0] +
+        " ranked higher · " +
+        counts[1] +
+        " tied · " +
+        counts[2] +
+        " ranked lower";
+      el("rows").innerHTML = Object.entries(results)
+        .map(
+          ([k, r]) =>
+            "<tr class='" +
+            (k === selected ? "active" : "") +
+            "'>" +
+            [
+              names[k],
+              r.k,
+              r.hits,
+              r.spans,
+              fixed(r.mrr),
+              fixed(r.ndcg),
+              fixed(r.answer_f1, 3),
+              fixed(r.p50, 2),
+              fixed(r.p95, 2),
+            ]
+              .map((t) => "<td>" + t + "</td>")
+              .join("") +
+            "</tr>",
+        )
+        .join("");
+    }
+    el("measure").onchange = draw;
+    draw();
+  </script>
+</html>

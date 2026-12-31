@@ -120,9 +120,11 @@ flowchart LR
 
 ## What the benchmark measures
 
-On a [SQuAD paragraph retrieval sample](docs/benchmarking.md), the selected configuration found the labeled paragraph in the top three for **381 of 400 held-out questions**. MRR@3 was **0.9342**. Warm in-process P95 latency was **11.44 ms** on the test machine. That timing excludes indexing, database access and network calls.
+Qelvo's default hybrid search found the labeled paragraph in the top three for **389 of 400 held-out SQuAD questions** (97.25%). Dense search found it for 369 (92.25%) with the same embedding model and chunking. Hybrid search improved Hit@3 by **5 percentage points**.
 
-Extractive answer token-set F1 was **0.202**. Finding the right passage did not guarantee a good answer. The benchmark did not evaluate external models. See the [recorded results](benchmarks/reports) or reproduce them with `uv run python -m benchmarks.run`.
+Lab Autopilot used 100 separate tuning questions and selected a configuration that retrieved a complete annotated answer in **390 of 400** cases. Its one-question lead over the default is too small to establish a reliable advantage. The six configurations ran through 7,200 timed local searches. These results measure retrieval, with no external LLM or hosted API calls.
+
+[Read the results and methodology](docs/benchmarking.md) · [Download the interactive report](benchmarks/paired/report.html) using GitHub's **Download raw file** button and open it locally.
 
 ## Development
 

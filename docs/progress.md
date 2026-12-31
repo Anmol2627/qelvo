@@ -1,5 +1,15 @@
 # Verification ledger
 
+## Local checks · 2027-01-01 · Paired retrieval benchmark
+
+Measured on December 31 and verified on January 1. The [paired benchmark](benchmarking.md) used 100 tuning questions and 400 held-out questions from disjoint article groups. Six configurations completed 7,200 timed local queries over 500 SQuAD paragraphs. Ranks and quality scores repeated across three passes. Default hybrid Hit@3 was 389/400 versus 369/400 for dense search. Lab Autopilot covered complete annotated answers for 390/400 at a warm P95 of 45.75 ms. The paired 95% interval for its one-hit lead includes zero. No default changed.
+
+Independently checked IDs, rankings, span counts and latency percentiles against the traces. Regeneration reproduced the summary and offline report byte for byte. Chromium exercised 36 metric and configuration combinations plus desktop, 390 px and 320 px layouts. Isolated checks passed on Python 3.12 and Node 22 with 26 pytest tests, Ruff format and lint, mypy, frontend lint, production build and eight Playwright tests.
+
+## Hosted checks · 2027-01-01 · Benchmark scope
+
+No hosted checks or provider calls were made for this benchmark. The timings exclude network and database access. Generated answer quality remains unmeasured.
+
 ## Hosted checks · 2026-12-31 · Custom domain
 
 Render verified [qelvo.anmol2627.in](https://qelvo.anmol2627.in/) and reported revision 7a1602c live with the new public origin. Google and Cloudflare resolved the CNAME to the existing Render service. After certificate issuance and startup, Chromium confirmed TLS 1.3 and opened the registration and sign-in forms without page errors. HTTP redirected with 301. HTTPS returned 200 for the home page, assets and cited sample query. Anonymous account access returned 401. Supabase redirect settings and email confirmation remain unverified.

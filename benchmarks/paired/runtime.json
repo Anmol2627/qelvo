@@ -1,0 +1,53 @@
+{
+  "indexes": [
+    {
+      "model": "MiniLM",
+      "chunk": "recursive",
+      "size": 128,
+      "overlap": 16,
+      "chunks": 919,
+      "seconds": 50.636495999991894
+    },
+    {
+      "model": "BGE",
+      "chunk": "recursive",
+      "size": 240,
+      "overlap": 16,
+      "chunks": 548,
+      "seconds": 117.4929439999978
+    },
+    {
+      "model": "MiniLM",
+      "chunk": "recursive",
+      "size": 120,
+      "overlap": 16,
+      "chunks": 978,
+      "seconds": 51.57508219999727
+    },
+    {
+      "model": "MiniLM",
+      "chunk": "fixed",
+      "size": 180,
+      "overlap": 16,
+      "chunks": 643,
+      "seconds": 53.271568199998
+    },
+    {
+      "model": "MiniLM",
+      "chunk": "sentence",
+      "size": 120,
+      "overlap": 0,
+      "chunks": 934,
+      "seconds": 47.14529049998964
+    },
+    {
+      "model": "MiniLM",
+      "chunk": "fixed",
+      "size": 80,
+      "overlap": 16,
+      "chunks": 1353,
+      "seconds": 47.157769800018286
+    }
+  ],
+  "seconds": 666.9980710000091
+}
