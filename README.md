@@ -47,7 +47,7 @@ The [sample support folder](examples/support) contains a fictional recorder manu
 
 1. **Knowledge** — Create a local account, workspace and [project](docs/screens/setup.png). Upload the three files together. Switch between them in **Document overview** to review key excerpts, topics and page references.
 2. **[Autopilot](docs/screens/guided.png)** — Check that all three files are selected. Choose **Best match first** or **Wider coverage**, then **Find a pipeline**. Review how often each file’s target passage was found and choose **Save recommended pipeline**.
-3. **Playground** — Choose **Ask a question** when indexing finishes. Try the questions below and check the first source, which opens automatically.
+3. **Chat** — Choose **Ask a question** when indexing finishes. Try the questions below and select a numbered citation to see the highlighted passage. **Compare versions** opens Playground.
 4. **Compare** — In [Studio](docs/screens/studio.png), load your saved version and check the [source list](docs/screens/support-sources.png). In **Embedding**, try a different model or vector store. In **Retrieval**, choose dense search. Save a second version, select both in Playground and run the same question. Compare the evidence and open **Retrieval trace** to see why passages ranked differently.
 
 | Ask | Expected answer | First source |
@@ -59,6 +59,14 @@ The [sample support folder](examples/support) contains a fictional recorder manu
 ![Two saved pipelines both cite the Pre-roll section, but rank different passages third](docs/screens/support-comparison.png)
 
 In this run both versions put the right passage first. Their third choices differed. To measure the effect of one setting, keep everything else fixed and test more questions in **Lab**.
+
+## Chat with your files
+
+Ask *How long does express shipping take?* followed by *What about standard?* Leave **Use context** checked for the second question. Use **New chat** to change pipelines. **Private history** reopens earlier conversations for your account in this project.
+
+![A two-turn shipping conversation with clickable sources and answer feedback](docs/screens/chat.png)
+
+Choose **Key excerpts** for a local overview. With a model connected in Settings, select it under **Answer model** and allow the transfer to stream answers or summarize selected excerpts. Flag unsupported answers and use **Review in Lab** to draft an evaluation question. Nothing is added to a shared dataset until you save it.
 
 ## Find and test a configuration
 

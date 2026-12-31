@@ -1,5 +1,6 @@
 import logging
 import time
+from threading import Event
 
 from sqlalchemy import select, update
 
@@ -77,16 +78,20 @@ def tick() -> bool:
     return True
 
 
-if __name__ == "__main__":
-    migrate()
+def work(stop: Event) -> None:
     delay = 0.75
-    while True:
+    while not stop.is_set():
         try:
             if not tick():
-                time.sleep(delay)
+                stop.wait(delay)
                 delay = min(5.0, delay * 1.5)
             else:
                 delay = 0.75
         except Exception as exc:
             logging.error("Worker transaction failed: %s", type(exc).__name__)
-            time.sleep(2)
+            stop.wait(2)
+
+
+if __name__ == "__main__":
+    migrate()
+    work(Event())

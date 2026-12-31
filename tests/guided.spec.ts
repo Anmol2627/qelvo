@@ -78,6 +78,43 @@ test("guide compares and saves the same collection, then opens the first passage
   await expect(button("Ask a question")).toBeVisible();
   await page.reload();
   await button("Ask a question").click();
+  const message = page.getByLabel("Chat message");
+  await message.fill("How long does express shipping take?");
+  await message.press("Enter");
+  await expect(page.locator(".chatText")).toContainText("two business days");
+  await page.locator(".cite").first().click();
+  await expect(page.getByRole("dialog").locator("mark")).toContainText(
+    "two business days",
+  );
+  await button("Close passage").click();
+  await message.fill("What about standard?");
+  await button("Send message").click();
+  await expect(page.locator(".chatText").last()).toContainText(
+    "five business days",
+  );
+  await button("Helpful").last().click();
+  await page.setViewportSize({ width: 1280, height: 1460 });
+  await expect(page.getByText("Marked helpful")).toBeVisible();
+  await page
+    .locator(".chatShell")
+    .screenshot({ path: "docs/screens/chat.png" });
+  await page.reload();
+  await page.getByLabel("Chat history").selectOption({ index: 1 });
+  await expect(page.locator(".chatTurn")).toHaveCount(2);
+  await expect(page.getByText("Marked helpful")).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await page
+    .locator(".chatShell")
+    .screenshot({ path: ".data/chat-mobile.png" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await button("Delete chat").click();
+  await expect(page.locator(".chatTurn")).toHaveCount(0);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await button("Knowledge").click();
+  await button("Compare versions").click();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(1);
   const input = page.getByPlaceholder("Ask your documents a question");
   await input.fill("How long does express shipping take?");

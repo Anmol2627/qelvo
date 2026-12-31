@@ -39,9 +39,20 @@ def fixture_provider(name: str, key: str, body: dict | None = None) -> dict:
     return {"choices": [{"message": {"content": answer}}]}
 
 
+def fixture_stream(key, cfg, question, evidence, history):
+    assert key == "fixture-model-key" and cfg.provider == "Groq"
+    assert question.startswith("Summarize")
+    assert any("Standard shipping" in s for s in evidence)
+    yield "Support guide "
+    yield "summary [1]."
+
+
 if __name__ == "__main__":
     os.environ["QELVO_KEYS"] = Fernet.generate_key().decode()
     migrate()
     threading.Thread(target=work, daemon=True).start()
-    with patch("qelvo.providers.call", fixture_provider):
+    with (
+        patch("qelvo.providers.call", fixture_provider),
+        patch("qelvo.providers.stream_answer", fixture_stream),
+    ):
         uvicorn.run("qelvo.api:app", port=8012, log_level="warning")

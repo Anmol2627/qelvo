@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   Database,
+  MessagesSquare,
   Workflow,
   Terminal,
   FlaskConical,
@@ -24,6 +25,7 @@ import { Brand, ThemeToggle } from "./main";
 import { api, settings } from "./client";
 import { projectContext, type Item, type Example } from "./project";
 import { Studio, Knowledge, Playground } from "./Studio";
+import { Chat } from "./Chat";
 import { Lab } from "./Lab";
 import { Deploy, Settings } from "./Manage";
 import "./workspace.css";
@@ -126,12 +128,12 @@ export function ProjectView({
     if (
       confirm(
         item.kind === "document"
-          ? "Delete this version, dependent indexes, pipelines, runs and linked evaluation datasets?"
+          ? "Delete this version, dependent indexes, pipelines, chats, runs and linked evaluation datasets?"
           : item.kind === "dataset"
             ? "Delete this dataset? Saved experiments retain their own copy of the questions until you delete the experiments."
             : "Permanently remove " +
               item.name +
-              " and its dependent deployments?",
+              " and its dependent deployments and chats?",
       )
     )
       act(() => api(base + "/items/" + item.id, undefined, "DELETE"));
@@ -143,15 +145,25 @@ export function ProjectView({
   const tabs = [
     "Knowledge",
     "Studio",
+    "Chat",
     "Playground",
     "Lab",
     "Deploy",
     "Settings",
   ];
-  const icons = [Database, Workflow, Terminal, FlaskConical, Rocket, Settings2];
+  const icons = [
+    Database,
+    Workflow,
+    MessagesSquare,
+    Terminal,
+    FlaskConical,
+    Rocket,
+    Settings2,
+  ];
   const counts = [
     docs.length,
     pipes.length,
+    0,
     0,
     items.filter((i) => i.kind === "run").length,
     0,
@@ -188,7 +200,7 @@ export function ProjectView({
               title={t}
               aria-current={screen === t ? "page" : undefined}
               onClick={() => {
-                if (t === "Playground") query("");
+                if (t === "Playground" || t === "Chat") query("");
                 tab(t);
                 E("");
                 N("");
@@ -296,6 +308,7 @@ export function ProjectView({
                 [
                   "Upload your files, let Autopilot compare search setups, then save a pipeline and ask a question.",
                   "Choose how your pipeline splits, indexes and retrieves evidence.",
+                  "Ask follow-up questions and check answers against the original passages.",
                   "Test the same question against saved pipeline versions.",
                   "Measure retrieval quality on labeled questions and optimize your pipeline.",
                   "Publish a selected version and monitor its usage.",
@@ -318,6 +331,19 @@ export function ProjectView({
               <Knowledge />
             ) : screen === "Studio" ? (
               <Studio />
+            ) : screen === "Chat" ? (
+              <Chat
+                key={base}
+                review={(question, id) => {
+                  D({
+                    ...draft,
+                    question,
+                    expected: "",
+                    relevant: id ? [id] : [],
+                  });
+                  tab("Lab");
+                }}
+              />
             ) : screen === "Playground" ? (
               <Playground
                 save={(question, id) => {

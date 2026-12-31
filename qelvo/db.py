@@ -13,6 +13,8 @@ load_dotenv(".env.supabase")
 Path(".data").mkdir(exist_ok=True)
 URL = os.getenv("DATABASE_URL") or "sqlite:///.data/qelvo.db"
 HOSTED = os.getenv("HOSTED") == "true"
+if HOSTED and not os.getenv("PUBLIC_ORIGIN") and os.getenv("RENDER_EXTERNAL_URL"):
+    os.environ["PUBLIC_ORIGIN"] = os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
 AUTH = os.getenv("SUPABASE_URL", "").rstrip("/")
 PUBLIC = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 if (
@@ -102,6 +104,23 @@ class Entry(Base):
     state: Mapped[str] = mapped_column(default="ready")
     error: Mapped[str | None]
     fingerprint: Mapped[str | None] = mapped_column(index=True)
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+    project: Mapped[str] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    owner: Mapped[str] = mapped_column(
+        ForeignKey("profiles.id", ondelete="CASCADE"), index=True
+    )
+    pipeline: Mapped[str] = mapped_column(
+        ForeignKey("entries.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str]
+    updated: Mapped[float] = mapped_column(default=time.time)
+    revision: Mapped[int] = mapped_column(default=1)
+    turns: Mapped[list[dict]] = mapped_column(JSON)
 
 
 class Job(Base):

@@ -1,0 +1,290 @@
+.desk .work .chatShell {
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.chatShell :is(button, select, textarea) {
+  min-width: 0;
+}
+.chatShell button svg,
+.chatShell .row svg {
+  flex: none;
+}
+.chatBar,
+.chatSettings,
+.turnTools,
+.chatSources {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.chatShell > .chatBar {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.chatBar > .row {
+  flex: 1;
+  min-width: 110px;
+  max-width: 100%;
+}
+.chatBar > .row select {
+  width: calc(100% - 32px);
+  max-width: 400px;
+}
+.chatSettings {
+  padding: 12px 20px;
+  background: var(--raised);
+  gap: 16px;
+}
+.chatSettings label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--sub);
+  display: grid;
+  gap: 4px;
+}
+.work .chatSettings select {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.work .chatShell > .check {
+  padding: 0 20px;
+  gap: 8px;
+}
+.conversation {
+  height: clamp(345px, 46dvh, 720px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.chatIntro,
+.chatTurn,
+.chatBottom {
+  max-width: 820px;
+  margin: auto;
+  padding: 20px 26px;
+  overflow-wrap: anywhere;
+}
+.chatIntro {
+  max-width: 560px;
+  text-align: center;
+}
+.chatIntro > svg,
+.chatBy svg {
+  color: var(--peach);
+}
+.work .chatIntro h3 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+  margin: 10px auto;
+}
+.work .chatIntro p {
+  margin: 8px 0 16px;
+  line-height: 1.5;
+}
+.work .chatIntro button {
+  width: 100%;
+  justify-content: space-between;
+  font-weight: 500;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+  margin-bottom: 7px;
+}
+.chatQuestion {
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 0 20px auto;
+  background: color-mix(in srgb, var(--peach) 10%, var(--raised));
+  padding: 12px 17px;
+  border-radius: 16px 16px 3px 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.chatBy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.chatText {
+  margin: 10px 0;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.work .chatText .cite {
+  font: 600 12px var(--mono);
+  border: 0;
+  color: var(--peach);
+  background: color-mix(in srgb, var(--peach) 12%, var(--surface));
+  padding: 4px 7px;
+  vertical-align: 2px;
+  min-height: 24px;
+}
+.chatSources {
+  margin: 16px 0 10px;
+}
+.chatSources small {
+  width: 100%;
+}
+.work .chatSources button {
+  font-size: 13px;
+  white-space: normal;
+  text-align: left;
+  padding: 8px 11px;
+  font-weight: 500;
+}
+.work .turnTools button {
+  padding: 7px;
+  background: transparent;
+  color: var(--sub);
+  font-size: 13px;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+.work .turnTools button:is(:hover, [aria-pressed="true"]),
+.work .cite:hover {
+  color: var(--peach);
+  border-color: var(--line);
+  background: var(--raised);
+}
+.chatBottom {
+  padding-top: 8px;
+}
+.chatBottom > .chatBar select {
+  max-width: 45%;
+  width: auto;
+}
+.work .chatBottom .check {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  gap: 6px;
+}
+.chatComposer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  border-radius: 16px;
+  padding: 10px;
+  margin: 8px 0;
+}
+.chatComposer:focus-within {
+  border-color: var(--peach);
+}
+.work .chatComposer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 50px;
+  max-height: 150px;
+  padding: 6px;
+  outline: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font:
+    15px/1.5 "Inter Variable",
+    sans-serif;
+  color: var(--ink);
+}
+.work .chatComposer button {
+  border-radius: 12px;
+  padding: 10px;
+}
+.chatBottom > small {
+  display: block;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+.passage {
+  width: min(700px, 94vw);
+  max-height: 80dvh;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0;
+  overflow: hidden;
+}
+.passage[open] {
+  display: flex;
+  flex-direction: column;
+}
+.passage::backdrop {
+  background: #050509a8;
+  backdrop-filter: blur(4px);
+}
+.passage header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.passage header button {
+  margin-left: auto;
+}
+.passage article {
+  overflow: auto;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.work .passage p {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+.passage mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--peach) 30%, transparent);
+  padding-block: 3px;
+}
+@container (max-width:550px) {
+  .chatIntro,
+  .chatTurn,
+  .chatBottom,
+  .chatSettings,
+  .chatShell > .chatBar {
+    padding: 12px;
+  }
+  .chatSettings {
+    gap: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work .chatSettings label {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    align-items: center;
+    line-height: 1.35;
+  }
+  .chatShell .chatBar button {
+    padding: 9px;
+    font-size: 13px;
+  }
+  .chatSettings select,
+  .chatBar select {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .work .chatBottom .check {
+    margin: 0;
+  }
+  .work .chatIntro h3 {
+    font-size: 19px;
+  }
+  .chatShell .chatBar > .row {
+    width: 100%;
+    flex: auto;
+  }
+  .chatBottom > .chatBar select {
+    max-width: 100%;
+    flex: 1;
+  }
+}

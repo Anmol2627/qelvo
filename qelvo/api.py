@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, StrictBool
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session as DB
 
-from . import auth, demo, lab, providers, publish
+from . import auth, chat, demo, lab, providers, publish
 from .auth import Name, project, session
 from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
 from .engine import Index, split
@@ -43,7 +43,21 @@ from .service import (
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     migrate()
-    yield
+    if os.getenv("QELVO_EMBED_WORKER") != "1":
+        yield
+        return
+    from threading import Event, Thread
+
+    from .worker import work
+
+    stop = Event()
+    worker_thread = Thread(target=work, args=(stop,), daemon=True)
+    worker_thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        worker_thread.join(timeout=5)
 
 
 app = FastAPI(title="Qelvo API", lifespan=lifespan)
@@ -418,6 +432,7 @@ def remove(
     return True
 
 
+app.include_router(chat.router)
 app.include_router(providers.router)
 app.include_router(lab.router)
 app.include_router(demo.router)

@@ -398,7 +398,7 @@ class Index:
             (len(terms(q) & terms(s)), source_id, s.strip())
             for source_id, c in enumerate(sources, 1)
             for s in re.split(r"(?<=[.!?])\s+|\n+", c["text"])
-            if s.strip()
+            if s.strip() and not s.strip().startswith("#")
         ]
         match = max(candidates, key=lambda item: item[0], default=(0, 0, ""))
         answer = f"{match[2]} [{match[1]}]" if match[0] else "Insufficient evidence."

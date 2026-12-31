@@ -32,10 +32,18 @@ function SaveResult({ run, best }: { run: Item; best: Trial }) {
             className="primary"
             onClick={() => {
               query(pipe.id);
-              tab("Playground");
+              tab("Chat");
             }}
           >
             Ask a question <ArrowRight size={16} />
+          </button>
+          <button
+            onClick={() => {
+              query(pipe.id);
+              tab("Playground");
+            }}
+          >
+            Compare versions
           </button>
         </div>
       ) : pipe && ["running", "queued"].includes(pipe.state) ? (

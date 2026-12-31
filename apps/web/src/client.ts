@@ -67,15 +67,17 @@ export const settings: {
 export const supa = settings.url
   ? createClient(settings.url, settings.key)
   : null;
-export async function api<T = string>(
+export async function request(
   path: string,
   body?: unknown,
   method = body === undefined ? "GET" : "POST",
-): Promise<T> {
+  signal?: AbortSignal,
+): Promise<Response> {
   const token = (await supa?.auth.getSession())?.data.session?.access_token;
   const form = body instanceof FormData;
   const res = await fetch(path, {
     method,
+    signal,
     headers: {
       ...(token ? { Authorization: "Bearer " + token } : {}),
       ...(form ? {} : { "Content-Type": "application/json" }),
@@ -87,6 +89,14 @@ export async function api<T = string>(
       (await res.json().catch(() => null))?.detail ||
         "Request failed (" + res.status + ")",
     );
+  return res;
+}
+export async function api<T = string>(
+  path: string,
+  body?: unknown,
+  method = body === undefined ? "GET" : "POST",
+): Promise<T> {
+  const res = await request(path, body, method);
   if (
     res.headers.has("content-disposition") ||
     res.headers.get("content-type")?.includes("zip")

@@ -35,6 +35,18 @@ test("project model answers on the canvas and writes checked Lab questions", asy
   await page.getByLabel("Canvas answer model").selectOption("-1");
   await expect(button("Test draft")).toBeVisible();
   await button("Exit fullscreen").click();
+  await button("Save & index").click();
+  await expect(button("Inspect chunks")).toBeVisible({ timeout: 30000 });
+  await button("Chat").click();
+  await page.getByLabel("Chat answer model").selectOption("Groq/test-model");
+  await expect(button("Summarize excerpts")).toBeDisabled();
+  await page.getByLabel(/Allow Groq/).check();
+  await button("Summarize excerpts").click();
+  await expect(page.locator(".chatText")).toContainText(
+    "Support guide summary",
+  );
+  await button("Unsupported claim").click();
+  await expect(page.getByText("Flagged as unsupported")).toBeVisible();
   await button("Lab").click();
   await expect(button("Generate questions")).toBeDisabled();
   await page.getByLabel(/Send up to/).check();
