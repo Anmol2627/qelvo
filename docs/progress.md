@@ -1,5 +1,13 @@
 # Verification ledger
 
+## Hosted checks · 2026-12-31 · Custom domain
+
+Render verified [qelvo.anmol2627.in](https://qelvo.anmol2627.in/) and reported revision 7a1602c live with the new public origin. Google and Cloudflare resolved the CNAME to the existing Render service. After certificate issuance and startup, Chromium confirmed TLS 1.3 and opened the registration and sign-in forms without page errors. HTTP redirected with 301. HTTPS returned 200 for the home page, assets and cited sample query. Anonymous account access returned 401. Supabase redirect settings and email confirmation remain unverified.
+
+## Local checks · 2026-12-31 · Custom domain
+
+Only documentation links and this ledger changed in the repository. No application code or local database changes were needed.
+
 ## Local checks · 2026-12-31 · Render release
 
 - At revision 7a1602c all 24 pytest tests and eight Chromium tests passed using isolated SQLite databases. Ruff, mypy, npm lint and production build passed. With sample-only mode enabled, the only API paths were settings and demo. A direct visit to the sign-up hash exposed the sample landing page and the demo returned the 30-day policy.

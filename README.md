@@ -3,7 +3,7 @@
 <p align="center">Build a retrieval-augmented generation (RAG) pipeline without writing code.<br>Ask questions across your files, follow each citation and compare different ways to search.</p>
 
 <p align="center">
-  <a href="https://qelvo-tbnr.onrender.com/">Live app</a> ·
+  <a href="https://qelvo.anmol2627.in/">Live app</a> ·
   <a href="#run-locally">Quickstart</a> ·
   <a href="#try-three-documents">Sample project</a> ·
   <a href="docs/experiments.md">Experiments</a> ·
@@ -13,7 +13,7 @@
 
 ![Qelvo’s dark landing page with the orange retrieval stack and a sample search](docs/screens/home-1440.png)
 
-**[Try the live demo](https://qelvo-tbnr.onrender.com/#demo)** with six sample documents and no account. The free server may take about a minute to wake up. Use sample data while the hosted workspace is in preview.
+**[Try the live demo](https://qelvo.anmol2627.in/#demo)** with six sample documents and no account. The free server may take about a minute to wake up. Use sample data while the hosted workspace is in preview.
 
 **Start locally without an API key.** Qelvo can answer by quoting a passage directly. For generated answers, a project owner can connect Gemini, Groq or OpenRouter in **Settings**. Check the [data handling guide](docs/security.md) before sending document excerpts to a provider.
 
