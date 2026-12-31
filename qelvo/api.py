@@ -28,7 +28,16 @@ from .auth import Name, project, session
 from .db import AUTH, PUBLIC, Entry, Job, Project, migrate
 from .engine import Index, split
 from .parse import EXTENSIONS
-from .service import Config, corpus, entries, execute, load_index, resource, save
+from .service import (
+    Config,
+    corpus,
+    entries,
+    execute,
+    load_index,
+    resource,
+    save,
+    selected_documents,
+)
 
 
 @asynccontextmanager
@@ -220,24 +229,6 @@ def preview(
         truncated=len(parts) > len(sample)
         or len(sample[-1]["text"]) < len(parts[len(sample) - 1]["text"]),
     )
-
-
-def selected_documents(ids: list[str], cfg: Config, p: Project, db: DB) -> list[Entry]:
-    if len(set(ids)) != len(ids):
-        raise HTTPException(422, "Choose each version once")
-    names: set[str] = set()
-    docs = []
-    for eid in ids:
-        doc = resource(db, p.id, eid, "document")
-        if doc.name in names:
-            raise HTTPException(422, "Choose only one version per file")
-        names.add(doc.name)
-        if doc.state != "ready":
-            raise HTTPException(409, "Document not ready")
-        docs.append(doc)
-    if cfg.source and cfg.source not in names:
-        raise HTTPException(422, "The source filter must match a selected document")
-    return docs
 
 
 class DraftQuery(BaseModel):

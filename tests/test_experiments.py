@@ -247,6 +247,83 @@ def test_document_study():
         assert a.get(p + "/items/" + job).status_code == 404
 
 
+def test_collection_study_pins_one_version_and_checks_every_source():
+    rates.clear()
+    with TestClient(app) as a, TestClient(app) as b:
+        p = register(a, "collection@example.org")
+        other = register(b, "othercollection@example.org")
+
+        def upload(name, passage):
+            return a.post(p + "/upload", files={"file": (name, passage)}).json()
+
+        old = upload("guide.md", b"# Policy\nOld products have a limited warranty.")
+        first = upload(
+            "guide.md",
+            b"# Policy\nHardware warranty covers two years.\n# Shipping\nOrders ship within three weeks.",
+        )
+        second = upload(
+            "refunds.md",
+            b"# Policy\nUnopened products can be returned within ninety days.",
+        )
+        url = p + "/recommend"
+        body = dict(documents=[first, second], objective="recall")
+        assert a.post(url, json=body).status_code == 409
+        for _ in range(3):
+            assert tick()
+        assert b.post(other + "/recommend", json=body).status_code == 404
+        for ids in ([], [first, first], [old, first], [first] * 21):
+            assert a.post(url, json=dict(documents=ids)).status_code == 422
+        assert a.post(url, json=dict(body, objective="other")).status_code == 422
+        job = a.post(url, json=body).json()
+        assert a.post(url, json=dict(body, documents=[second, first])).json() == job
+        for _ in range(4):
+            assert tick()
+        result = a.get(p + "/items/" + job).json()
+        assert result["state"] == "ready", result
+        data = result["data"]
+        assert data["documents"] == sorted([first, second])
+        assert {s["id"] for s in data["sources"]} == {first, second}
+        assert data["settings"]["objective"] == "recall"
+        assert data["probes"] == 3
+        assert {row["relevant"][0] for row in data["dataset"][:2]} == {first, second}
+        assert len({row["question"] for row in data["dataset"]}) == 3
+        for trial in data["trials"]:
+            assert trial["checks"][first]["tested"] == 2
+            assert trial["checks"][second]["tested"] == 1
+            assert sum(c["found"] for c in trial["checks"].values()) == sum(
+                r["scores"]["hit"] for r in trial["rows"]
+            )
+            assert all(set(r["sources"]) <= {first, second} for r in trial["rows"])
+        assert not any(i["kind"] == "pipeline" for i in a.get(p).json())
+        assert a.delete(p + "/items/" + old).is_success
+        assert a.get(p + "/items/" + job).is_success
+        assert a.delete(p + "/items/" + second).is_success
+        assert a.get(p + "/items/" + job).status_code == 404
+
+
+def test_collection_study_balances_full_project():
+    rates.clear()
+    with TestClient(app) as client:
+        p = register(client, "fullcollection@example.org")
+        ids = []
+        for i in range(20):
+            passage = f"# Product {i}\nThe warranty is valid for {i + 1} years.\n# Returns {i}\nReturns accepted for {i + 5} days."
+            doc = client.post(
+                p + "/upload", files={"file": (f"product{i}.md", passage)}
+            )
+            assert doc.is_success, doc.text
+            ids.append(doc.json())
+            assert tick()
+        result = client.post(p + "/recommend", json=dict(documents=ids))
+        assert result.is_success, result.text
+        job = result.json()
+        data = client.get(p + "/items/" + job).json()["data"]
+        assert data["probes"] == 24
+        assert data["settings"]["objective"] == "mrr"
+        assert {row["relevant"][0] for row in data["dataset"][:20]} == set(ids)
+        assert client.post(p + "/cancel/" + job).is_success
+
+
 def test_evaluation_agent(monkeypatch):
     import json
 

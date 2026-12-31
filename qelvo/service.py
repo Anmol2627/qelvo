@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from models import MODELS
 
-from .db import Entry, Job
+from .db import Entry, Job, Project
 from .engine import Config, Index, np, tokenizer
 from .insights import overview
 from .parse import extract, profile, quality
@@ -55,6 +55,26 @@ def save(
     if queue:
         db.add(Job(entry=item.id))
     return item
+
+
+def selected_documents(
+    ids: list[str], cfg: Config, p: Project, db: Session
+) -> list[Entry]:
+    if len(set(ids)) != len(ids):
+        raise HTTPException(422, "Choose each version once")
+    names: set[str] = set()
+    docs = []
+    for eid in ids:
+        doc = resource(db, p.id, eid, "document")
+        if doc.name in names:
+            raise HTTPException(422, "Choose only one version per file")
+        names.add(doc.name)
+        if doc.state != "ready":
+            raise HTTPException(409, "Document not ready")
+        docs.append(doc)
+    if cfg.source and cfg.source not in names:
+        raise HTTPException(422, "The source filter must match a selected document")
+    return docs
 
 
 def corpus(db: Session, pid: str) -> list[str]:

@@ -16,6 +16,10 @@ from models import MODELS, ROOT
 from .vectors import Backend, Metric, VectorSearch, searcher
 
 
+class IndexTooLarge(ValueError):
+    """The selected chunking strategy exceeded the local index budget."""
+
+
 class Config(BaseModel):
     model_config = ConfigDict(
         extra="forbid", str_strip_whitespace=True, allow_inf_nan=False
@@ -167,7 +171,7 @@ def split(sections: list[dict], cfg: Config) -> list[dict]:
                 ]
             chunks.append(part)
             if len(chunks) > 1500:
-                raise ValueError(
+                raise IndexTooLarge(
                     "Index exceeds 1,500 chunks. Increase chunk size or reduce corpus."
                 )
             if j == len(offsets):
