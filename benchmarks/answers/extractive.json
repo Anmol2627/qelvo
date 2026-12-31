@@ -1,0 +1,2429 @@
+{
+  "schema": "qelvo.ragas.v1",
+  "sha256": "7e8e7bc630170e3267a7f2645d4e1c8fc64fbc1a80e5e26710e55296a3794005",
+  "ragas": "0.4.4",
+  "judge": null,
+  "generator": null,
+  "total": 400,
+  "checks": {},
+  "summary": {
+    "valid_citation": {
+      "count": 400,
+      "mean": 1.0
+    },
+    "quoted_evidence": {
+      "count": 400,
+      "mean": 1.0
+    },
+    "string_presence": {
+      "count": 400,
+      "mean": 0.7975
+    },
+    "semantic_similarity": {
+      "count": 400,
+      "mean": 0.4020434213681423
+    }
+  },
+  "rows": [
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4534322329633816
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.624722117143997
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2818414953561758
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5240685186130704
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.7855510450529423
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.09526698408075786
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6499214750220147
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6069226965402261
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6383959126686951
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8591688869692686
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.561225512913339
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3797802444479528
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.147028240713163
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.22551792536526055
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2472201670831071
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5164325382360269
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.48528337433548435
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.731033967134687
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.33757685583695685
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5736279423226194
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.0009250317689815987
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4987628568869201
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7730062239302707
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.1226217641213663
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6328805307749528
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.0841882940673438
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1339668851460314
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4249139659470338
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3129050704066403
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.43330144854607566
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6093169688659055
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.444774799406844
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.4346865419644799
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.28286111987048024
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4085611670583132
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.23934948386558408
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.09214390498807265
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.14419723989581967
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.25913526637653694
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3620886775669844
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.47009085875155054
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7829790398025314
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.04773903055620468
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5477616786117154
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4407642026125238
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.37902372596742684
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.521011508087359
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.45478847358080327
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2355682927136366
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.27964697758714985
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5199045368857093
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2412138873190609
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.26918392976001987
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.0985547083466228
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.48742084082331216
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.08947390219346207
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5364040015096694
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.01632270753915451
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.21691909278331567
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4808507814430206
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4872879819214816
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3987278441725604
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.612550278848557
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5146445685279781
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5803000472284079
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5548036341952912
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.038761412072096615
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.34669989558790104
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1671951016903062
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5126618976906259
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4734996342051072
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.16931977773218104
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.22314510662588008
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39283435646472165
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.4479614673220914
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5636758032823144
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.26986416468034724
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.41217384086104053
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.577442508804934
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.29380110191458264
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5253435063879244
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.31807158243742595
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4594113486480194
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.27812424553368487
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.39830520600480035
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6378397760770009
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.32400443350851915
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.564098401403917
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.31561895750545244
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4362942408032829
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6391843399892262
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.12266817719382586
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.555148862987947
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39930726111515835
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.20196681422566015
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.29218879924913577
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.16752686587750618
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6023935768284071
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6084106351786216
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.38649920401776094
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5676988748075816
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2361967236501568
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.48160696243358114
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4329911678981132
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6119165708984786
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.16353213026117205
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.24524394662209265
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.45032680390507135
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.12185390266310847
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3313834843976398
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7358740036475644
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5002628234358204
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.11181160389460873
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4104880616988759
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.0767616082503174
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5070833637765593
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6139075969339786
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8008806199649423
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5926847814897505
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4219406331969927
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6633057663254688
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3791543635728837
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.03079395037208755
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4795041101559113
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6760109476797302
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.496433394594124
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.21189553115686394
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.634797841016872
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.17770758786683322
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6201923401584427
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.1117515492827184
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.03813397074345055
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3501925329928232
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.572488779196791
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.20843921333191123
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.058178494272333695
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3207476584664499
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.022593459925567515
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.05503899531093215
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7249276749233828
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4271264728801494
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.22377263323580693
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.33692764800727926
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5861010551576287
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.495218442556621
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6799049214302486
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.28397763955289756
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.29750803240067103
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.14303463952432371
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.36243859292945313
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.44759640562458347
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.20093361274256077
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4118809949107437
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8317540302421517
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5018419834248369
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.05254754500001148
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.21685188318856213
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5461528565493483
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6242857391964172
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3839159902769082
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5452472955081968
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2978900097650861
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.24144684358190005
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5238699293516164
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4218915267796305
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6634431214596315
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.24073692475267902
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.572295983975699
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.571915685609794
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7767851135859059
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.07439043870314387
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2711048437975811
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5874975375671038
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5967336635363382
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.40189508830090026
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7399467390952525
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5047457443806627
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6995365215533742
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3690693801987792
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2288341997885331
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.25969770352915145
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5925958872167716
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3509007387943631
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.09903037065738224
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4808969026756805
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3727127058851357
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2799073711959328
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.14108760369791765
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.271842738449311
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.25779058019772316
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.09759979852104733
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.49459570926517293
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3569173251059713
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.22202991511809445
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6524632477895049
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4366563571098345
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.43980337253368323
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.18829635612352102
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5594786691275543
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5664716986435153
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6525490007085779
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5990361030107878
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.809048050761713
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2697278675172843
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.8245291426991876
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.06379844459688952
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5712178379642009
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.34802804465059595
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.14114210157577983
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.16056701651733735
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5628097785398762
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4034083712096164
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.30604949990012786
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8171006318404976
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.1757483681326212
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.43982312139722857
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7417410162151925
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.29278143728372075
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.19807206583214826
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5937917613552676
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5052438990588962
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4922583325221264
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6070310501819367
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.41670561761257163
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6379649154415996
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3337141291389184
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4330072830277425
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.047605942840218664
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.14612054633987648
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4562487109753603
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.29427952006141644
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6968140406771448
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2276308205363175
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6014730966634734
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2775023465696578
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6678989333548864
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.24496809740613062
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.666087492742546
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8290853719601936
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.622104436166472
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.34648413617388985
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.08633199002981096
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5544194923088872
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.011457186894380064
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.42386023977075826
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.17321332943182047
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.1044651007625324
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6687966272583841
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5049095954764529
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5554675621964676
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2663200935266288
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.25935053988955664
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39408238499906606
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2998931894286766
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2884092734043717
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3240289652423028
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.27658793934056214
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.766395578140636
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6151623920221857
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.34378162044732763
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.15828142388309158
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.36851767969208066
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6593973232072117
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.623637646389817
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5860738458763737
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4794937418958631
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.42628086554662253
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.36513605566794605
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5229401752646767
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.31621635615308796
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4978834546673546
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3635058691599603
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.449117816797423
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6857851715166138
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.42511943386882745
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2909461901088365
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.1439335579947587
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2683588679249542
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.07129561355277417
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.42107831976552984
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3326324366392244
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.35285482698696813
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3614507414877225
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.486122108159177
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.23593082468861407
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.39946859812521657
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2803746396247612
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1837814243839183
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.53856936942051
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6103078921532977
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.25128401865134825
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1890235804225016
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.28376028864345193
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.45511165845040985
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7410373310619482
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4622441874267497
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": -0.08593693523187321
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4642496232307559
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5467247721602668
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5631050726096947
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.786783889759552
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.501784887558844
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.18421060487228239
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4936380485173114
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.07507346210477492
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8346329396412089
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.36352189127528034
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.47130773757124816
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5196940524906575
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.28555955800911564
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2606138831976661
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7420270918679168
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.295090762384715
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.29108569589307143
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6011802222191855
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2806787937894966
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39413009675699556
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5889758549053128
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.44157418819826055
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.47925787065633113
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4453050311613958
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7987755977649742
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.29210762800819645
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.378328717532194
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4386758827409224
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6800645731168198
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.13450362209435449
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8401812776864748
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2109820830623368
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5234103615018132
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5024405622398614
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.08936563192355992
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3986383688380224
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.016286751711966724
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.5244227196400495
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.04961740102094767
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5233604953232945
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7676198461534022
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8640815214723345
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.09502535530900283
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3473444129693988
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.557338352479748
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4196563925243754
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.33890198001876326
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4753218319013962
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.20805273665747487
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.505118056236225
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.08783392168579343
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39727556957091315
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2771949309210937
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1407118765835832
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2372207087137535
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3353436122657708
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.9698024139983799
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3459786498839823
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.04752494053848612
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3436032435381733
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.28669809862681617
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.49547030513897566
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5229977284458172
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.5728794547183977
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7282219593015916
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.24645404449597594
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3365645587429149
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5937699863389018
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2389175653751346
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.015533684687965852
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.15047945973749324
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2068219338493975
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.19011725788935588
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4467248994435504
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6223919062682267
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3933565257207317
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2979718303600145
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39409449190247603
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5056503975553008
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3412588510686859
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6640230162484344
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.26644305663395124
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.20532476043066594
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3652267787592415
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.15359010702425585
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.18403733180609244
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.10943836725386757
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.25186884745779514
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7092767067535992
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.2647622851600362
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.19925591600310283
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5244487010959911
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4616784958940922
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6689197772132902
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6756220351412623
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.1741657871759142
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.22203917502993117
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.280217599730364
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.24938814722441105
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.21178401744370418
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.6568611658084444
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.589981719518888
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8766330757021612
+    }
+  ]
+}

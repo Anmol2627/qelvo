@@ -53,7 +53,25 @@ Check the proposed question, answer, page and evidence. An exact quote can still
 
 Choose **Inspect questions** on a Lab run, expand a trial and choose **Export Ragas JSONL**. Each line uses the [Ragas single-turn schema](https://docs.ragas.io/en/latest/references/evaluation_schema/) with `user_input`, `response`, `retrieved_contexts`, `reference` and `reference_contexts`. Missing reference labels are null. The file includes document text. Keep it private. Development and validation rows are included. Held-out test rows are excluded. Replay older runs to capture the passage indices required for this export.
 
-Qelvo uses its own local metrics during experiments. The export does not run a Ragas judge. Lab trials use local extractive responses, so their exported answers may differ from connected-model canvas answers. A judge configured outside Qelvo can incur costs or send data to another service.
+Lab uses its own local metrics to select a pipeline. Ragas runs separately on the saved answers. A trial contains extractive responses even when the canvas has a connected generation model.
+
+1. In a local Qelvo checkout, put the original JSONL in the Git-ignored `.data` folder. Keep its bytes unchanged. Install the local model files with `uv run python models.py` if needed.
+2. From the repository root run `uv run --group ragas python -m benchmarks.ragas_eval .data/ragas-trial-1.jsonl` with the downloaded filename. The optional group installs Ragas without adding it to the web server. The default run needs no API key.
+3. In the same trial, choose **Open Ragas scores** and select `.data/ragas-trial-1.scores.json`. The browser checks the input SHA-256 against a fresh export and recomputes means from the score rows. Only open reports you trust. This check matches the input bytes, it cannot authenticate the scores. The report stays in the tab. Use a new `--out` filename for each rerun.
+
+The default metrics are Ragas StringPresence (case-sensitive substring) and SemanticSimilarity (cosine using Qelvo's local MiniLM embeddings) against the expected answer after removing numeric citations. Missing references have no score. Qelvo separately checks whether at least one numbered citation is present and all numbers point within the retrieved list, and whether a cited passage contains the complete answer verbatim. A valid pointer can still refer to the wrong passage. Paraphrases can be correct without matching a quote.
+
+### Optional local generation and judging
+
+Use installed Ollama model tags from `ollama list`. With Ollama running locally, substitute your tags in this example and keep review files private.
+
+```sh
+uv run --group ragas python -m benchmarks.ragas_eval .data/ragas-trial-1.jsonl --limit 5 --generate GENERATOR_TAG --judge JUDGE_TAG --out .data/pilot.scores.json --review .data/pilot.answers.json
+```
+
+- `--generate` answers from the exported passages using a separate evaluation prompt. Omit it to score the original responses. `--review` writes actual answers for manual review. The scores file contains numeric rows and metadata only.
+- `--judge` sends questions, answers, passages and references to loopback Ollama (port 11434 by default) for Ragas Faithfulness and AnswerAccuracy. No project API key is used. Check that your local installation uses local models. A small model may fail to follow the scoring instructions. Two extra control questions test whether a supported answer outranks a contradiction. A warning means the ratings are unreliable. Passing one pair is only a basic check.
+- `--limit` takes the first N rows. Null values do not count toward means. Inspect coverage and individual answers before drawing conclusions. The [public example](benchmarking.md#answer-evaluation-with-ragas) includes a failed judge check.
 
 ## From document to trial
 

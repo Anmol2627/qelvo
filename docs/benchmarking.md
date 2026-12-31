@@ -59,6 +59,25 @@ uv run python -m benchmarks.paired
 
 The runner uses an isolated in-memory database URL and cached public data under `.data`. Its first run downloads SQuAD if needed. Run `uv run python -m benchmarks.analyze` to regenerate the summary and interactive report from the stored traces without downloading data or running the models. Reports contain IDs, ranks, configuration data, scores and timings. Source passages and question text stay out of Git.
 
+## Answer evaluation with Ragas
+
+We replayed the frozen Autopilot configuration on all 400 held-out questions. Every question ID and retrieved paragraph ranking matched the saved trace. With numeric citation markers removed, Ragas 0.4.4 found the **first reference answer verbatim in 319 of 400 extractive answers (79.75%)**. Mean MiniLM cosine similarity was 0.4020. Every extracted sentence appeared in its cited passage. Extraction guarantees a quote when successful, but a quote may answer the wrong question.
+
+The 390/400 retrieval result above accepts any annotated span in a top-three chunk of the labeled paragraph. StringPresence checks a single reference anywhere in the selected answer. Alternative phrasings can miss and coincidental substrings can match. The difference between the two counts cannot be attributed solely to sentence selection.
+
+Two smaller runs tested the local Ollama path. Qwen2.5 0.5B included the first reference in 17 of the first 25 responses and supplied valid citation numbers in only 4. This used a separate evaluation prompt. Llama 3.2 1B judged three generated responses but **failed the control pair**. A supported 30-day policy and an unsupported 90-day claim both scored 0.5 for faithfulness and 0 for answer accuracy. Discard these judge ratings for quality comparisons. The samples do not establish generated-answer accuracy or a hallucination rate.
+
+[Extractive scores](../benchmarks/answers/extractive.json) · [Generation pilot](../benchmarks/answers/generation.json) · [Judge diagnostics](../benchmarks/answers/judge-control.json)
+
+After the model setup above, use the same thread settings and a fresh output path. The replay regenerates private input files in `.data`. Only the first two commands are needed for the 400-question evaluation. The last two use installed Ollama models, whose outputs can vary across machines.
+
+```sh
+uv run python -m benchmarks.replay
+uv run --group ragas python -m benchmarks.ragas_eval .data/ragas-squad.jsonl --out .data/extractive.json
+uv run --group ragas python -m benchmarks.ragas_eval .data/ragas-squad.jsonl --limit 25 --generate qwen2.5:0.5b --out .data/generation.json
+uv run --group ragas python -m benchmarks.ragas_eval .data/ragas-squad.jsonl --limit 3 --generate qwen2.5:0.5b --judge llama3.2:1b --out .data/diagnostics.json
+```
+
 ## Earlier 100-configuration sweep
 
 Run `uv run python models.py` and `uv run python -m benchmarks.run` from the repository root after dependency installation. Use OPENBLAS_NUM_THREADS=1 for consistency. Public [SQuAD v1.1](https://rajpurkar.github.io/SQuAD-explorer/) by Rajpurkar et al., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The script samples 500 development paragraphs with Python seed 42, takes the first question per paragraph and treats the containing paragraph as its single relevant source. No original text is redistributed. Other relevant paragraphs may exist. This is a subset benchmark, not the full SQuAD task.

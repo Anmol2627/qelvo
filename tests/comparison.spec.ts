@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createHash } from "node:crypto";
 
 test("two versions answer the same question and preserve their settings", async ({
   page,
@@ -162,6 +163,45 @@ test("two versions answer the same question and preserve their settings", async 
       .split("\n")
       .map((row) => JSON.parse(row)),
   ).toHaveLength(3);
+  const openReport = async (sha256: string) => {
+    const chooser = page.waitForEvent("filechooser");
+    await button("Open Ragas scores").click();
+    await (await chooser).setFiles({
+      name: "trial.scores.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        JSON.stringify({
+          schema: "qelvo.ragas.v1",
+          sha256,
+          total: 3,
+          generator: null,
+          judge: "fixture",
+          rows: [
+            {
+              string_presence: 1,
+              semantic_similarity: 0.725,
+              valid_citation: 1,
+              quoted_evidence: 1,
+              faithfulness: null,
+              answer_accuracy: 0.5,
+            },
+          ],
+        }),
+      ),
+    });
+  };
+  await openReport("unrelated");
+  await expect(page.getByText(/Could not match this report/)).toBeVisible();
+  await openReport(createHash("sha256").update(lines).digest("hex"));
+  await expect(
+    page.getByText("Ragas results · 1 of 3 questions"),
+  ).toBeVisible();
+  await expect(page.getByText(/Judge control failed/)).toBeVisible();
+  await expect(page.getByText("0.725 · 1", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
   await page
     .locator("details[open] > summary")
     .filter({ hasText: /results and configuration/ })

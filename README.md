@@ -86,7 +86,7 @@ Open **Studio → Open canvas** to follow a question through the pipeline. Selec
 | **Find a pipeline** compares up to four configurations across the selected files. **Review in Studio** keeps the exact versions tested. | Draft questions locally or with a connected model. Check each answer against the evidence, edit the labels and reserve independent questions for testing. |
 
 - **Inspect** — Open **Studio → Versions → Inspect chunks** to compare [all 384 embedding values](docs/screens/vectors.png). Test an unsaved configuration in the [canvas](docs/experiments.md#edit-and-test-a-draft) or edit validated JSON.
-- **Measure** — Compare up to four saved versions in [Playground](docs/screens/comparison.png). Run a sweep in [Lab](docs/screens/lab.png) and replay trials. Qelvo computes local metrics and [exports JSONL for Ragas](docs/experiments.md#export-a-trial-for-ragas). Run Ragas separately.
+- **Measure** — Compare up to four saved versions in [Playground](docs/screens/comparison.png). Run a sweep in [Lab](docs/screens/lab.png) and replay trials. [Score a trial with Ragas](docs/experiments.md#export-a-trial-for-ragas) locally and open the per-question results in Lab.
 - **Export** — Choose **Versions → Export** for a [Python script, Jupyter notebook or FastAPI project](docs/exports.md). Downloads exclude source documents, provider keys and model weights. Supply the original files when running an export.
 - **Publish** — Use **Deploy** to expose a reviewed version through a [scoped API key](docs/api.md) on your Qelvo instance. Public hosting of Qelvo itself is still pending.
 
@@ -125,6 +125,8 @@ Qelvo's default hybrid search found the labeled paragraph in the top three for *
 Lab Autopilot used 100 separate tuning questions and selected a configuration that retrieved a complete annotated answer in **390 of 400** cases. Its one-question lead over the default is too small to establish a reliable advantage. The six configurations ran through 7,200 timed local searches. These results measure retrieval, with no external LLM or hosted API calls.
 
 [Read the results and methodology](docs/benchmarking.md) · [Download the interactive report](benchmarks/paired/report.html) using GitHub's **Download raw file** button and open it locally.
+
+**What made it into the answer?** The selected pipeline found a complete annotated answer in 390 cases. In a [separate Ragas evaluation](docs/benchmarking.md#answer-evaluation-with-ragas), its extractive response included the first reference answer verbatim in **319 of 400** cases. These checks use different criteria. Neither establishes factual accuracy.
 
 ## Development
 

@@ -1,5 +1,17 @@
 # Verification ledger
 
+## Local checks · 2027-01-01 · Ragas answer evaluation
+
+Replayed all 400 held-out questions against the frozen Lab selection and verified every paragraph ranking. The second replay and Ragas 0.4.4 run reproduced the input bytes and all saved scores. Extracted answers included the first reference verbatim on 319/400 questions. Mean MiniLM similarity was 0.4020. Qelvo separately verified that each quoted answer appeared in its cited passage.
+
+On the first 25 questions, locally generated Qwen2.5 0.5B responses included the reference 17 times and supplied valid citation numbers four times. Llama 3.2 1B scored three responses but rated a known contradiction and a supported answer identically on both judge metrics. Its ratings are unreliable. See the [protocol and scores](benchmarking.md#answer-evaluation-with-ragas).
+
+Isolated Python 3.12 and Node 22 checks passed with 30 pytest tests including the optional Ragas dependency, Ruff formatting and lint, mypy, frontend lint, production build and eight Playwright tests. The Lab test initially targeted a hidden trial. The corrected test used the selected trial's file picker and verified mismatched input rejection, score display, the judge warning and mobile width.
+
+## Hosted checks · 2027-01-01 · Ragas scope
+
+No hosted deployment, third-party inference calls or production database access. Ragas runs on the user's machine. The browser displays a local scores file and does not persist the imported report.
+
 ## Local checks · 2027-01-01 · Paired retrieval benchmark
 
 Measured on December 31 and verified on January 1. The [paired benchmark](benchmarking.md) used 100 tuning questions and 400 held-out questions from disjoint article groups. Six configurations completed 7,200 timed local queries over 500 SQuAD paragraphs. Ranks and quality scores repeated across three passes. Default hybrid Hit@3 was 389/400 versus 369/400 for dense search. Lab Autopilot covered complete annotated answers for 390/400 at a warm P95 of 45.75 ms. The paired 95% interval for its one-hit lead includes zero. No default changed.

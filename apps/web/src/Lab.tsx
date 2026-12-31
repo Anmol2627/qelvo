@@ -3,6 +3,7 @@ import { useProject, title, type Example, type Item } from "./project";
 import { api, download, type Config } from "./client";
 import { Select } from "./main";
 import { DatasetAssistant } from "./DatasetAssistant";
+import { RagasPanel } from "./RagasPanel";
 
 function variants(c: Config, field: string): Config[] {
   const options: Record<string, (string | number | boolean)[]> = {
@@ -723,27 +724,11 @@ function Report({ run }: { run: Item }) {
         detail.data.trials.map((t, i) => (
           <details key={i} open={i === d.best}>
             <summary>Trial {i + 1} · results and configuration</summary>
-            <button
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  const samples = await api<unknown[]>(
-                    base + "/runs/" + run.id + "/ragas/" + (i + 1),
-                  );
-                  download(
-                    "ragas-trial-" + (i + 1) + ".jsonl",
-                    samples.map((row) => JSON.stringify(row)).join("\n") + "\n",
-                  );
-                })
-              }
-            >
-              Export Ragas JSONL
-            </button>
-            <p>
-              Includes responses, retrieved text and reference labels for
-              development and validation questions. Run Ragas separately to
-              score these rows.
-            </p>
+            <RagasPanel
+              run={run.id}
+              trial={i + 1}
+              questions={t.rows.map((row) => row.question)}
+            />
             <pre>{JSON.stringify(t, null, 2)}</pre>
           </details>
         ))}

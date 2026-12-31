@@ -1,0 +1,179 @@
+{
+  "schema": "qelvo.ragas.v1",
+  "sha256": "7e8e7bc630170e3267a7f2645d4e1c8fc64fbc1a80e5e26710e55296a3794005",
+  "ragas": "0.4.4",
+  "judge": null,
+  "generator": "qwen2.5:0.5b",
+  "total": 400,
+  "summary": {
+    "valid_citation": {
+      "count": 25,
+      "mean": 0.16
+    },
+    "quoted_evidence": {
+      "count": 25,
+      "mean": 0.12
+    },
+    "string_presence": {
+      "count": 25,
+      "mean": 0.68
+    },
+    "semantic_similarity": {
+      "count": 25,
+      "mean": 0.5425090939269628
+    }
+  },
+  "rows": [
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4534322329633816
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.650568824867781
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.4891421819351266
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.22716519776918456
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7093878809842614
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.24905449282046688
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8224359387075644
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.30335082596826757
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.2939485584280486
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8941394857655358
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5440451270354425
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3615574369106237
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.32258755857577226
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 1.0
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5810247420450161
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 1.0
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.3956831297344843
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.7229373787431426
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 1.0000000000000004
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.3262903643922743
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": -0.0657387894477532
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.5951292630307714
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.8582040460778542
+    },
+    {
+      "valid_citation": 0.0,
+      "quoted_evidence": 0.0,
+      "string_presence": 0.0,
+      "semantic_similarity": 0.4306423763185657
+    },
+    {
+      "valid_citation": 1.0,
+      "quoted_evidence": 1.0,
+      "string_presence": 1.0,
+      "semantic_similarity": 0.39773909454825696
+    }
+  ],
+  "checks": {}
+}
