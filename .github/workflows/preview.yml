@@ -18,5 +18,10 @@ jobs:
         run: |
           [[ "$HOST" =~ ^[a-z0-9-]+\.onrender\.com$ ]] || exit 1
           curl --fail --silent --show-error --retry 3 --max-time 100 "https://$HOST/" | grep -qi '<title>.*Qelvo'
-          curl -fsS --max-time 30 "https://$HOST/api/settings" | jq -e '(.url | startswith("https://")) and (.key | length > 0)'
-          curl -fsS --max-time 30 "https://$HOST/openapi.json" | jq -e '.paths | has("/api/projects/{pid}/chats/ask")'
+          settings=$(curl -fsS --max-time 30 "https://$HOST/api/settings")
+          if jq -e '.demoOnly' <<<"$settings"; then
+            curl -fsS --max-time 30 "https://$HOST/openapi.json" | jq -e '.paths | keys == ["/api/demo","/api/settings"]'
+          else
+            jq -e '(.url | startswith("https://")) and (.key | length > 0)' <<<"$settings"
+            curl -fsS --max-time 30 "https://$HOST/openapi.json" | jq -e '.paths | has("/api/projects/{pid}/chats/ask")'
+          fi

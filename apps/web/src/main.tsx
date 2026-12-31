@@ -239,6 +239,16 @@ function Demo() {
 }
 function Home({ signedIn }: { signedIn: boolean }) {
   const [open, O] = useState(false);
+  const start = settings.demoOnly
+    ? "https://github.com/Anmol2627/qelvo#run-locally"
+    : signedIn
+      ? "#workspace"
+      : "#signup";
+  const action = settings.demoOnly
+    ? "Run locally"
+    : signedIn
+      ? "Workspace"
+      : "Get started";
   return (
     <div className="landing" id="home">
       <header>
@@ -251,17 +261,19 @@ function Home({ signedIn }: { signedIn: boolean }) {
             <a href="/docs" target="_blank" rel="noreferrer">
               API <ArrowUpRight size={14} />
             </a>
-            {open && !signedIn && <a href="#login">Sign in</a>}
+            {open && !signedIn && !settings.demoOnly && (
+              <a href="#login">Sign in</a>
+            )}
           </nav>
           <span className="spacer" />
           <ThemeToggle />
-          {!signedIn && (
+          {!signedIn && !settings.demoOnly && (
             <a className="signin" href="#login">
               Sign in
             </a>
           )}
-          <a className="btn black" href={signedIn ? "#workspace" : "#signup"}>
-            {signedIn ? "Workspace" : "Get started"} <ArrowRight size={16} />
+          <a className="btn black" href={start}>
+            {action} <ArrowRight size={16} />
           </a>
           <button
             aria-label="Toggle navigation"
@@ -283,7 +295,9 @@ function Home({ signedIn }: { signedIn: boolean }) {
                 <i />
                 <i />
               </span>{" "}
-              Retrieval engineering
+              {settings.demoOnly
+                ? "Public preview · Sample files"
+                : "Retrieval engineering"}
             </div>
             <h1>
               Build better
@@ -297,14 +311,24 @@ function Home({ signedIn }: { signedIn: boolean }) {
             <div className="actions">
               <a
                 className="btn primary"
-                href={signedIn ? "#workspace" : "#signup"}
+                href={settings.demoOnly ? "#demo" : start}
               >
-                {signedIn ? "Open workspace" : "Start building"}{" "}
+                {settings.demoOnly
+                  ? "Try the demo"
+                  : signedIn
+                    ? "Open workspace"
+                    : "Start building"}{" "}
                 <ArrowRight size={18} />
               </a>
-              <a className="btn" href="#demo">
-                <Play size={15} fill="currentColor" />
-                Explore demo
+              <a className="btn" href={settings.demoOnly ? start : "#demo"}>
+                {settings.demoOnly ? (
+                  "Get the full app"
+                ) : (
+                  <>
+                    <Play size={15} fill="currentColor" />
+                    Explore demo
+                  </>
+                )}
               </a>
             </div>
           </div>
@@ -389,9 +413,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
           <Brand />
           <span className="spacer" />
           <a href="#demo">Playground</a>
-          <a href={signedIn ? "#workspace" : "#signup"}>
-            {signedIn ? "Workspace" : "Get started"}
-          </a>
+          <a href={start}>{action}</a>
         </footer>
       </main>
     </div>
@@ -540,6 +562,7 @@ function App() {
       sub?.data.subscription.unsubscribe();
     };
   }, []);
+  if (settings.demoOnly) return <Home signedIn={false} />;
   if (["login", "signup", "reset", "change"].includes(mode))
     return <Auth key={mode} mode={mode} />;
   if (mode === "workspace") return <Workspace />;

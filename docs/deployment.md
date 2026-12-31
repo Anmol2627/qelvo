@@ -19,6 +19,8 @@ The optional manual GitHub workflow expects the repository on the server at /srv
 
 ### Render with Supabase
 
+For a sample-only preview, set `QELVO_DEMO_ONLY=1` on a single free Docker web service. No database or provider credentials are needed in this mode. Only the built-in sample search and public settings are registered. Sign-in, uploads and project APIs are disabled. To upgrade that same service, add the secrets below, set `HOSTED=true` and `QELVO_EMBED_WORKER=1`, and set `QELVO_DEMO_ONLY=0` in the same deployment. The Blueprint link creates a new service, so skip it if one already exists.
+
 [Deploy Qelvo to Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FAnmol2627%2Fqelvo)
 
 1. Sign in to Render with GitHub. Select the Hobby workspace and confirm the Blueprint lists one **Free** Docker web service. Leave billing upgrades off. The default region is Singapore. Use a region near your database where possible.

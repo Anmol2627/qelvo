@@ -42,6 +42,9 @@ from .service import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    if DEMO_ONLY:
+        yield
+        return
     migrate()
     if os.getenv("QELVO_EMBED_WORKER") != "1":
         yield
@@ -60,8 +63,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         worker_thread.join(timeout=5)
 
 
+DEMO_ONLY = os.getenv("QELVO_DEMO_ONLY") == "1"
 app = FastAPI(title="Qelvo API", lifespan=lifespan)
-app.include_router(auth.router)
 routes = APIRouter(prefix="/api/projects/{pid}")
 limit = int(os.getenv("UPLOAD_MB", "5")) * 1024**2
 rates: dict[tuple, deque] = defaultdict(deque)
@@ -119,8 +122,9 @@ async def invalid(request: Request, error: RequestValidationError) -> JSONRespon
 @app.get("/api/settings")
 def settings() -> dict:
     return dict(
-        url=AUTH,
-        key=PUBLIC,
+        demoOnly=DEMO_ONLY,
+        url="" if DEMO_ONLY else AUTH,
+        key="" if DEMO_ONLY else PUBLIC,
         google=os.getenv("GOOGLE_OAUTH") == "true",
         config=Config().model_dump(),
         upload=limit,
@@ -432,12 +436,14 @@ def remove(
     return True
 
 
-app.include_router(chat.router)
-app.include_router(providers.router)
-app.include_router(lab.router)
 app.include_router(demo.router)
-app.include_router(publish.router)
-app.include_router(routes)
+if not DEMO_ONLY:
+    app.include_router(auth.router)
+    app.include_router(chat.router)
+    app.include_router(providers.router)
+    app.include_router(lab.router)
+    app.include_router(publish.router)
+    app.include_router(routes)
 web = Path("apps/web/dist")
 if web.exists():
     app.mount("/", StaticFiles(directory=web, html=True))

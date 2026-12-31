@@ -58,6 +58,7 @@ export type Result = {
   usage?: { total_tokens?: number };
 };
 export const settings: {
+  demoOnly: boolean;
   url: string;
   key: string;
   google: boolean;
