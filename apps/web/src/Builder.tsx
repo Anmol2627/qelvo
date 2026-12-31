@@ -14,7 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { api, settings, type Hit } from "./client";
-import { useProject, type Item, title } from "./project";
+import { useProject, matchesStudy, type Item, title } from "./project";
 import "./builder.css";
 import { FlowEditor } from "./FlowEditor";
 
@@ -36,16 +36,12 @@ export function Sources({
 }) {
   const { docs, items, selection, selectDocs, tab, config, setConfig } =
     useProject();
-  const study =
-    selected.length === 1
-      ? items.find(
-          (row) =>
-            row.kind === "run" &&
-            row.data.recommendation === selected[0].id &&
-            row.state === "ready" &&
-            row.data.best != null,
-        )
-      : undefined;
+  const ids = selected.map((d) => d.id);
+  const study = items.find(
+    (row) =>
+      matchesStudy(row, ids) && row.state === "ready" && row.data.best != null,
+  );
+  const objective = study?.data.settings.objective || "mrr";
   const measured =
     study && study.data.best != null
       ? study.data.trials[study.data.best]
@@ -70,7 +66,7 @@ export function Sources({
   }
   return (
     <div className="sourcesbar">
-      <details>
+      <details open={docs.length > 1 && docs.length <= 4}>
         <summary>
           <Files size={16} />
           {selected.length} {selected.length === 1 ? "source" : "sources"} ·{" "}
@@ -120,9 +116,14 @@ export function Sources({
             <>
               <p>
                 <strong>
-                  Autopilot · {measured.metrics.mrr.toFixed(3)} MRR
+                  Autopilot · {measured.metrics[objective].toFixed(3)}{" "}
+                  {objective.toUpperCase()}
                 </strong>{" "}
-                on synthetic searches from {title(selected[0])}.
+                on synthetic searches from{" "}
+                {selected.length === 1
+                  ? title(selected[0])
+                  : selected.length + " files"}
+                .
               </p>
               <p>
                 {measured.config.chunk} · {measured.config.size} tokens ·{" "}
@@ -135,7 +136,7 @@ export function Sources({
               </small>
               <button
                 onClick={() => {
-                  selectDocs([selected[0].id]);
+                  selectDocs(ids);
                   setConfig(measured.config);
                 }}
               >
@@ -169,7 +170,7 @@ export function Sources({
                 Apply suggestion
               </button>{" "}
               <button onClick={() => tab("Knowledge")}>
-                Test a document with Autopilot
+                Test files with Autopilot
               </button>
             </>
           )}

@@ -294,9 +294,7 @@ export function ProjectView({
             <p className="subtitle">
               {
                 [
-                  "Add source documents to " +
-                    name +
-                    " and verify the extracted text.",
+                  "Upload your files, let Autopilot compare search setups, then save a pipeline and ask a question.",
                   "Choose how your pipeline splits, indexes and retrieves evidence.",
                   "Test the same question against saved pipeline versions.",
                   "Measure retrieval quality on labeled questions and optimize your pipeline.",

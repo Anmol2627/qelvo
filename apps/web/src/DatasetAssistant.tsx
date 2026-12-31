@@ -260,7 +260,7 @@ function Generate({
               </small>
               <p>{example.expected}</p>
               {example.expected !== example.evidence && (
-                <details>
+                <details open={i === 0}>
                   <summary>Source passage</summary>
                   <p>{example.evidence}</p>
                 </details>

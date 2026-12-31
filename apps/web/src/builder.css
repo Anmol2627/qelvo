@@ -56,13 +56,13 @@
 }
 .work .sourcesbar summary {
   font:
-    500 13px "Inter Variable",
+    500 14px "Inter Variable",
     sans-serif;
   display: flex;
   gap: 8px;
   align-items: center;
   justify-content: flex-start;
-  min-height: 28px;
+  min-height: 40px;
   padding: 0;
 }
 .work .sourcesbar summary:after {

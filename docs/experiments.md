@@ -7,8 +7,8 @@ Use the left sidebar to change projects or open a section. Collapse the sidebar 
 For a support project, try the [sample product manual, shipping guide and returns policy](../examples/support). Give each file a different name. Qelvo treats another upload with the same name as a new version.
 
 1. In **Knowledge**, drop all three files together or select them with **Browse files**. Wait until each file is ready. Switch between files in **Document overview** to check the extracted passages.
-2. Open **Studio** and check the source count. Expand the source list to choose files. **Use latest versions** includes the newest ready version of each file. If you came from **Autopilot → Review in Studio**, the draft starts with only the tested file selected. Include the other files before saving.
-3. Keep the default settings to start, enter a pipeline name and select **Save & index**. The saved version keeps its source selection. Save a new version when you want to include later uploads.
+2. Under **Autopilot**, check the files and choose a goal. The overview selector changes only the preview. Choose **Find a pipeline** to test the collection.
+3. Look at the counts beside each file. Enter a name and select **Save recommended pipeline**. Choose **Ask a question** after indexing. To adjust the recommendation first, use **Review in Studio** and **Save & index** instead.
 4. In **Playground**, choose the saved version and ask a question from each document. Check the cited file and passage against the original. For example, ask how long express shipping takes and check that the answer cites the shipping guide.
 
 ## Edit and test a draft
@@ -29,15 +29,17 @@ The [vector inspector](screens/vectors.png) displays all 384 stored values for a
 
 With multiple chunks, the inspector starts with the nearest other chunk by cosine similarity. Choose a different chunk to compare text, cosine similarity and Euclidean distance in the original embedding space. These values describe the vectors independently of any retrieval filters, keyword scores or reranking.
 
-## Explore one file with Autopilot
+## Explore a collection with Autopilot
 
 After ingestion, [Document overview](screens/overview.png) in Knowledge shows topics, key excerpts with page references, and extraction statistics. Qelvo selects sentences locally using word frequency and section coverage. For formats without printed pages, page numbers refer to parser output. Use **Inspect** to check the full text.
 
-Choose **Find a pipeline** to run a local experiment on the selected file version. Qelvo builds up to six searches from headings or keywords and checks for a specific passage in each set of results. The worker tries a MiniLM hybrid baseline, compares BGE dense search, adjusts splitting and retrieval based on misses, then uses a small Extra Trees model fitted to the measured trials to suggest a fourth configuration. The worker checks a 180-second budget after each trial. No provider key is needed.
+[Autopilot](screens/guided.png) starts with the latest ready version of each file. Choose up to 20 files, one version per name. **Find a pipeline** builds up to six searches per file using headings and keywords. It takes one search per file before taking a second, up to 24 in total. Each search runs against the full selection. A hit requires the target passage in the correct file. Per-file counts show the winning trial's hits out of its checks for each file.
 
-The winner has the highest mean reciprocal rank (MRR) among configurations within the latency budget. When scores tie, Qelvo favors lower P95 latency. A short document can fit entirely into one chunk and give every configuration the same score. Synthetic queries can overlap heavily with the passage wording. Treat this as a starting point and test with independent questions in Lab.
+The local index limit is 1,500 chunks. The worker tries a MiniLM hybrid baseline, compares BGE dense search, adjusts splitting and retrieval based on misses, then uses a small Extra Trees model fitted to the measured trials to suggest a fourth configuration. The worker checks a 180-second budget after each trial. No provider key is needed.
 
-Open **Why this result?** for decisions and target passages. **Review in Studio** pins the file version and loads the selected configuration into the editor. **Save & index** creates a pipeline version. Publication is a separate action.
+**Best match first** rewards placing the right passage higher using mean reciprocal rank (MRR). **Wider coverage** optimizes recall, counting a hit anywhere among the requested results. Only configurations within the latency budget can win. When scores tie, Qelvo favors lower P95 latency. A short document can fit entirely into one chunk and give every configuration the same score. Synthetic queries can overlap heavily with the passage wording. Treat this as a starting point and test with independent questions in Lab.
+
+Open **Why this result?** for decisions and target passages. **Review in Studio** pins the tested file versions and loads the selected configuration into the editor. **Save & index** creates a pipeline version. Publication is a separate action.
 
 ## Draft evaluation questions
 

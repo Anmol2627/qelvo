@@ -32,16 +32,34 @@ export function Knowledge() {
     [drag, highlight] = useState(false);
   const upload = (files: File[]) =>
     act(async () => {
+      const skipped: string[] = [];
       for (const file of files) {
         const data = new FormData();
         data.append("file", file);
-        await api(base + "/upload", data);
+        try {
+          await api(base + "/upload", data);
+        } catch (error) {
+          skipped.push(file.name + " — " + (error as Error).message);
+        }
       }
+      if (skipped.length)
+        throw Error(
+          files.length -
+            skipped.length +
+            " of " +
+            files.length +
+            " files queued. " +
+            skipped.join(" · "),
+        );
     }, "Upload queued");
   return (
     <>
       <div
-        className={"panel upload" + (drag ? " dragging" : "")}
+        className={
+          "panel upload" +
+          (docs.length ? " compactUpload" : "") +
+          (drag ? " dragging" : "")
+        }
         onDragOver={(e) => {
           e.preventDefault();
           highlight(true);
@@ -102,7 +120,7 @@ export function Knowledge() {
           </button>
         </div>
       )}
-      <DocumentStudy key={docs.find((d) => d.state === "ready")?.id} />
+      <DocumentStudy />
       {docs.map((d) => (
         <div className="row record" key={d.id}>
           <FileText size={18} />
@@ -728,15 +746,16 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
             <label key={p.id} className="check">
               <input
                 type="checkbox"
-                disabled={!ids.includes(p.id) && ids.length >= 4}
+                disabled={busy || (!ids.includes(p.id) && ids.length >= 4)}
                 checked={ids.includes(p.id)}
-                onChange={(e) =>
+                onChange={(e) => {
+                  R([]);
                   I(
                     e.target.checked
                       ? [...ids, p.id].slice(0, 4)
                       : ids.filter((i) => i !== p.id),
-                  )
-                }
+                  );
+                }}
               />
               {title(p)} · {p.data.config.provider}
             </label>
@@ -759,6 +778,7 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
           className="row controls"
           onSubmit={(e) => {
             e.preventDefault();
+            R([]);
             act(async () =>
               R(
                 await Promise.all(
@@ -783,7 +803,11 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
             placeholder="Ask your documents a question"
             required
             value={q}
-            onChange={(e) => Q(e.target.value)}
+            disabled={busy}
+            onChange={(e) => {
+              R([]);
+              Q(e.target.value);
+            }}
           />
           <button className="primary" disabled={!ids.length || busy}>
             Run query
@@ -831,9 +855,9 @@ export function Playground({ save }: { save: (q: string, d: string) => void }) {
                     ? " · " + r.usage.total_tokens + " provider tokens"
                     : ""}
                 </small>
-                <p>{r.answer}</p>
+                <p className="queryAnswer">{r.answer}</p>
                 {r.sources.map((s, i) => (
-                  <details key={i}>
+                  <details key={i} open={i === 0}>
                     <summary>
                       [{i + 1}] {s.name} ·{" "}
                       {s.heading?.replace(/^#+\s*/, "") || "p. " + s.page} ·{" "}
@@ -875,7 +899,10 @@ function Differences({ choices }: { choices: Item[] }) {
           comparing answer quality.
         </p>
       )}
-      <details className="versionDiff">
+      <details
+        className="versionDiff"
+        open={fields.length > 0 && fields.length <= 5}
+      >
         <summary>
           Compare settings · {fields.length}{" "}
           {fields.length === 1 ? "difference" : "differences"}

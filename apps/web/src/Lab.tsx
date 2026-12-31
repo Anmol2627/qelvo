@@ -536,7 +536,7 @@ function Report({ run }: { run: Item }) {
               </tbody>
             </table>
           </div>
-          <details>
+          <details open>
             <summary>Quality vs P95 latency · {objective}</summary>
             <svg className="plot" viewBox="0 0 340 150">
               {rows.map((t) => (
@@ -721,7 +721,7 @@ function Report({ run }: { run: Item }) {
       )}
       {detail &&
         detail.data.trials.map((t, i) => (
-          <details key={i}>
+          <details key={i} open={i === d.best}>
             <summary>Trial {i + 1} · results and configuration</summary>
             <button
               disabled={busy}

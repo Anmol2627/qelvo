@@ -1,5 +1,16 @@
 # Verification ledger
 
+## Local checks · 2026-12-31 · Guided multi-document builder
+
+- Python 3.12.10 and Node 22.19.0. All 21 pytest tests and eight Chromium tests passed with isolated SQLite databases. Ruff, mypy, npm lint and the production build passed.
+- Checked project isolation, repeated requests, conflicting versions, pending files, deletion and per-file scores. With 20 documents the first 20 of 24 generated checks covered all files. This checked sample selection only. The full four-trial browser run used the [three support files](screens/guided.png) and found the target passage in all 11 synthetic checks. That result measures retrieval on this example only.
+- Confirmed a duplicate upload allows the remaining files to queue. Checked source selection through Studio, direct saving, reload, a shipping question with the first passage visible, keyboard collapse and clearing stale results. Reviewed desktop dark and 390 px light layouts.
+- Restarted the idle local SQLite preview and worker. The page, both scripts and stylesheet returned HTTP 200 at localhost port 8000. OpenAPI listed both recommendation routes.
+
+## Hosted checks · 2026-12-31 · Guided multi-document builder
+
+No hosted database, hosted sign-in, live provider or deployment checks ran. Browser provider tests used a fixture.
+
 ## Local checks · 2026-12-31 · README walkthrough
 
 - Python 3.12.10 and Node 22.19.0. Ruff lint, formatting, mypy, npm lint and the production build passed. All 19 Python tests and seven Chromium tests passed on isolated SQLite databases.

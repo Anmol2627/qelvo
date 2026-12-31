@@ -46,9 +46,9 @@ Open [localhost:8000](http://localhost:8000). Choose **Explore demo** to search 
 The [sample support folder](examples/support) contains a fictional recorder manual, a returns policy and a shipping guide. It is separate from the built-in demo.
 
 1. **Knowledge** — Create a local account, workspace and [project](docs/screens/setup.png). Upload the three files together. Switch between them in **Document overview** to review key excerpts, topics and page references.
-2. **[Studio](docs/screens/studio.png)** — Check that [all three sources](docs/screens/support-sources.png) are selected. Name the pipeline `Field test`, leave the defaults in place and choose **Save & index**.
-3. **Playground** — When indexing finishes, ask the questions below. Open the first source to check the answer.
-4. **Compare** — Return to Studio. In **Embedding**, choose BGE and FAISS. In **Retrieval**, choose dense search. Save a second version, select both in Playground and run the same question. Compare the evidence and open **Retrieval trace** to see why passages ranked differently.
+2. **[Autopilot](docs/screens/guided.png)** — Check that all three files are selected. Choose **Best match first** or **Wider coverage**, then **Find a pipeline**. Review how often each file’s target passage was found and choose **Save recommended pipeline**.
+3. **Playground** — Choose **Ask a question** when indexing finishes. Try the questions below and check the first source, which opens automatically.
+4. **Compare** — In [Studio](docs/screens/studio.png), load your saved version and check the [source list](docs/screens/support-sources.png). In **Embedding**, try a different model or vector store. In **Retrieval**, choose dense search. Save a second version, select both in Playground and run the same question. Compare the evidence and open **Retrieval trace** to see why passages ranked differently.
 
 | Ask | Expected answer | First source |
 | --- | --- | --- |
@@ -69,10 +69,10 @@ Open **Studio → Open canvas** to follow a question through the pipeline. Selec
   <img alt="Qelvo Studio showing how documents and a question flow through chunking, embedding, retrieval and answer generation" src="docs/screens/canvas.png" width="100%">
 </picture>
 
-| [Document overview and Autopilot](docs/experiments.md#explore-one-file-with-autopilot) | [Lab evaluation assistant](docs/experiments.md#draft-evaluation-questions) |
+| [Document overview and Autopilot](docs/experiments.md#explore-a-collection-with-autopilot) | [Lab evaluation assistant](docs/experiments.md#draft-evaluation-questions) |
 | --- | --- |
 | [![Local trial results beside extracted passages](docs/screens/overview.png)](docs/screens/overview.png) | [![Draft evaluation questions with supporting passages](docs/screens/dataset-assistant.png)](docs/screens/dataset-assistant.png) |
-| **Find a pipeline** tests up to four configurations on one file. **Review in Studio** selects that file alone. Choose **Use latest versions** to include the rest before saving. | Draft questions locally or with a connected model. Check each answer against the evidence, edit the labels and reserve independent questions for testing. |
+| **Find a pipeline** compares up to four configurations across the selected files. **Review in Studio** keeps the exact versions tested. | Draft questions locally or with a connected model. Check each answer against the evidence, edit the labels and reserve independent questions for testing. |
 
 - **Inspect** — Open **Studio → Versions → Inspect chunks** to compare [all 384 embedding values](docs/screens/vectors.png). Test an unsaved configuration in the [canvas](docs/experiments.md#edit-and-test-a-draft) or edit validated JSON.
 - **Measure** — Compare up to four saved versions in [Playground](docs/screens/comparison.png). Run a sweep in [Lab](docs/screens/lab.png) and replay trials. Qelvo computes local metrics and [exports JSONL for Ragas](docs/experiments.md#export-a-trial-for-ragas). Run Ragas separately.

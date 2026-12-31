@@ -150,7 +150,7 @@ export function Vectors({
             scale. Individual dimensions have no assigned topic.
           </small>
           {other != null && (
-            <details>
+            <details open>
               <summary>Compare text · chunk #{other + 1}</summary>
               <pre>{chunks[other].text}</pre>
             </details>

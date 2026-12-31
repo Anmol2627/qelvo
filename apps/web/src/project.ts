@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Config, Hit } from "./client";
 export type Trial = {
+  checks?: Record<string, { tested: number; found: number }>;
   config: Config;
   metrics: Record<string, number>;
   rows: { question: string; answer: string; scores: Record<string, number> }[];
@@ -38,7 +39,12 @@ export type Item = {
     held_out?: Trial;
     events: string[];
     stop: string;
-    settings: { objective: string; trials: number; max_ms: number };
+    settings: {
+      method?: string;
+      objective: string;
+      trials: number;
+      max_ms: number;
+    };
     documents: string[];
     elapsed: number;
   };
@@ -79,3 +85,13 @@ export function useProject() {
 }
 export const title = (item: Item) =>
   item.name + (item.data.version ? " · v" + item.data.version : "");
+
+export function matchesStudy(row: Item, ids: string[]) {
+  return (
+    row.kind === "run" &&
+    !!row.data.recommendation &&
+    row.data.settings.method === "autopilot" &&
+    row.data.documents.length === ids.length &&
+    ids.every((id) => row.data.documents.includes(id))
+  );
+}

@@ -433,7 +433,7 @@ summary {
   display: flex;
   justify-content: space-between;
 }
-details[open] summary svg {
+.landing details[open] > summary svg {
   transform: rotate(90deg);
 }
 .info .btn {

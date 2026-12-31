@@ -358,7 +358,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
           {[
             [
               "How do I build my first pipeline?",
-              "Create a workspace and project. Upload a text file under Knowledge and wait until it is ready. In Studio, save the defaults, then select the indexed pipeline in Playground and ask a question.",
+              "Create a workspace and project. Upload files in Knowledge and choose Find a pipeline. Save the recommendation, then choose Ask a question to see an answer with its sources.",
             ],
             [
               "Do I need an API key?",
@@ -376,7 +376,7 @@ function Home({ signedIn }: { signedIn: boolean }) {
             <details key={q}>
               <summary>
                 {q}
-                <ChevronRight size={18} />
+                <ChevronRight size={22} />
               </summary>
               <p>{a}</p>
             </details>

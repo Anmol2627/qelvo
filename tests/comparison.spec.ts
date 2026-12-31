@@ -96,7 +96,7 @@ test("two versions answer the same question and preserve their settings", async 
   await expect(button("Inspect chunks")).toHaveCount(2, { timeout: 30000 });
   await button("Playground").click();
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
-  await page.getByText(/Compare settings/).click();
+  await expect(page.locator(".versionDiff table")).toBeVisible();
   await expect(page.locator(".versionDiff table")).toContainText("faiss");
   await expect(page.locator(".versionDiff table")).toContainText("numpy");
   await page.getByText(/Compare settings/).click();
@@ -150,7 +150,7 @@ test("two versions answer the same question and preserve their settings", async 
   await button("Save dataset").click();
   await expect(page.getByText("Dataset saved", { exact: true })).toBeVisible();
   await button("Inspect questions").click();
-  await page.getByText("Trial 1 · results and configuration").click();
+  await expect(button("Export Ragas JSONL")).toBeVisible();
   const ragas = page.waitForEvent("download");
   await button("Export Ragas JSONL").click();
   const rows = await (await ragas).createReadStream();
@@ -162,7 +162,10 @@ test("two versions answer the same question and preserve their settings", async 
       .split("\n")
       .map((row) => JSON.parse(row)),
   ).toHaveLength(3);
-  await page.getByText("Trial 1 · results and configuration").click();
+  await page
+    .locator("details[open] > summary")
+    .filter({ hasText: /results and configuration/ })
+    .click();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,

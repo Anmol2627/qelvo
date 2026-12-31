@@ -2,7 +2,8 @@
   padding: 0;
 }
 .studyHead {
-  padding: 16px 22px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
 }
@@ -19,7 +20,7 @@
 }
 .studyGrid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1fr 1.15fr;
 }
 .abstract,
 .autopilot {
@@ -55,6 +56,124 @@
 }
 .autopilot > .primary {
   margin-top: 10px;
+}
+.work .autopilot h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 20px 0 10px;
+  font-size: 16px;
+}
+.autopilot h4 span {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, #9666ed 55%, var(--line));
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  font: 13px var(--mono);
+}
+.autopilot h4 small,
+.guideFiles small {
+  margin-left: auto;
+  color: var(--sub);
+  letter-spacing: normal;
+  font-weight: 450;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.guideFiles {
+  max-height: 210px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.guideFiles .check + .check {
+  border-top: 1px solid var(--line);
+}
+.work .guideFiles .check {
+  gap: 9px;
+  margin: 0;
+  padding: 10px;
+  color: var(--ink);
+  font:
+    500 14px/1.5 "Inter Variable",
+    sans-serif;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.guideFiles .partial {
+  color: var(--peach);
+}
+.work .fileActions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.work .fileActions button {
+  font-size: 13px;
+  padding: 8px 2px;
+  background: none;
+  border: none;
+  color: var(--sub);
+  box-shadow: none;
+}
+.work .fileActions button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.guideGoals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.work .guideGoals button {
+  white-space: normal;
+  padding: 10px 6px;
+}
+.work .guideGoals button[aria-pressed="true"] {
+  background: color-mix(in srgb, #9460ed 18%, var(--surface));
+  border-color: #9862ee;
+  color: var(--ink);
+}
+.guideScore {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.work .autopilot .controls {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.autopilot .controls input {
+  min-width: min(100%, 140px);
+}
+.work .autopilot p {
+  margin: 8px 0;
+  line-height: 1.55;
+}
+.work .autopilot .excerpt small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.work .studyHead select {
+  width: 100%;
+  max-width: 100% !important;
+}
+.work .studyHead {
+  padding: 0 0 12px;
+}
+.work .excerpt p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.work .study .microtitle,
+.work .study .topics span {
+  font-size: 12px;
 }
 .excerpt {
   display: flex;
@@ -111,10 +230,29 @@
 .runprogress progress {
   height: 6px;
 }
+.trialResults {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.work .trialResults h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.trialResults small {
+  display: block;
+  line-height: 1.55;
+  margin-top: 12px;
+}
+.work .autopilot .partialScore {
+  color: var(--ink);
+  border-color: var(--peach);
+  background: color-mix(in srgb, var(--peach) 8%, var(--surface));
+}
 .trial {
   padding: 7px;
   display: grid;
-  grid-template-columns: 12px 1fr 43px 65px 16px;
+  grid-template-columns: 12px 1fr 50px 65px 16px;
   gap: 7px;
   font-size: 13px;
   align-items: center;
@@ -122,7 +260,7 @@
 }
 .trialHead {
   color: #b9b2c7;
-  font-size: 11px;
+  font-size: 12px;
 }
 .trial span:nth-child(3),
 .trial span:nth-child(4) {
@@ -134,7 +272,7 @@
     font-size: 12px;
     gap: 4px;
     padding-inline: 3px;
-    grid-template-columns: 10px 1fr 37px 60px 15px;
+    grid-template-columns: 10px 1fr 43px 60px 15px;
   }
   .trial span:nth-child(3),
   .trial span:nth-child(4) {
@@ -150,8 +288,9 @@
     grid-template-columns: 1fr;
   }
   .autopilot {
+    grid-row: 1;
     border-left: 0;
-    border-top: 1px solid #393345;
+    border-bottom: 1px solid var(--line);
   }
   .work .study {
     padding: 0;
