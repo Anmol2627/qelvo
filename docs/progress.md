@@ -1,5 +1,13 @@
 # Verification ledger
 
+## Local checks · 2027-01-01 · Scheduled API health check
+
+Parsed the ten-minute schedule, manual trigger and empty token permissions. Ran the embedded script with simulated success, a loading page followed by recovery, a timeout followed by missing configuration, and malformed responses. Verified a maximum of two attempts. All 30 Python tests and eight browser tests passed against isolated databases. Ruff, mypy, frontend lint and the production build passed.
+
+## Hosted checks · 2027-01-01 · Public settings endpoint
+
+The workflow script executed locally against the public custom domain and received valid settings with HTTP 200 in 0.50 s. This checks the public API only. See [GitHub Actions](https://github.com/Anmol2627/qelvo/actions/workflows/health.yml) for runner results and schedule history.
+
 ## Local checks · 2027-01-01 · Ragas answer evaluation
 
 Replayed all 400 held-out questions against the frozen Lab selection and verified every paragraph ranking. The second replay and Ragas 0.4.4 run reproduced the input bytes and all saved scores. Extracted answers included the first reference verbatim on 319/400 questions. Mean MiniLM similarity was 0.4020. Qelvo separately verified that each quoted answer appeared in its cited passage.
